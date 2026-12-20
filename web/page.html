@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AskSQL · Retail query lab</title>
+<style>
+:root{--bg:#f5f6f1;--ink:#12322f;--muted:#546d68;--line:#d9e1d9;--brand:#006951;--hero:#0b3632;--lime:#c2f591;--warn:#893c17;--code:#112e30;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.52 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--ink)}
+[hidden]{display:none!important}
+h1,h2,h3,p,pre{margin:0}
+h1,.big{font:normal clamp(2.6rem,4.5vw,3.9rem)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.041em}
+h2{font-size:19px;letter-spacing:-.025em}
+h3{font-size:15px}
+button,textarea,select{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{background:none;border:0;padding:0;font-weight:600}
+button:disabled{opacity:.58;cursor:wait}
+:focus-visible{outline:3px solid #339cdf;outline-offset:3px}
+.wrap{width:min(1144px,92%);margin:auto}
+.top,.hero{color:#f9fff9;background:var(--hero)}
+.top{border-bottom:1px solid #396059}
+.row,nav,.brand,.tabs,.status,form,.tagline,.examples,.filters{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+nav{min-height:68px}
+.brand{gap:10px;font-size:23px;letter-spacing:-1px;font-weight:700}
+.ver{font-size:11px;letter-spacing:.04em;font-family:var(--mono);font-weight:500;border:1px solid #89ac97;color:#d4f8c5;padding:1px 6px;border-radius:5px}
+.tabs{gap:28px;margin:0 auto 0 44px;align-self:stretch}
+.tabs button{color:#c1d5cb;font-size:14px;padding:3px 2px 0;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true],.tabs button:hover{border-color:var(--lime);color:var(--lime)}
+.status{font-size:13px;gap:9px;color:#d6e7de}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #c2f59115}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero .wrap{padding:37px 0 31px}
+#art{position:absolute;right:-2%;top:-45px;width:min(57%,780px);height:294px;z-index:-1;pointer-events:none}
+.kicker{font:600 11.5px/1.5 var(--mono);letter-spacing:.115em;text-transform:uppercase;color:var(--brand)}
+.hero .kicker{color:var(--lime);margin-bottom:9px}
+.hero p{color:#c7dfd6;margin-top:9px;font-size:15px;max-width:700px}
+form{margin-top:24px;padding:8px 8px 8px 19px;border-radius:13px;background:#fff;color:var(--ink);box-shadow:0 7px 18px #001c151a}
+form:focus-within{box-shadow:0 0 0 3px #95c99a}
+form textarea{min-width:0;flex:1;resize:none;overflow-y:auto;max-height:148px;line-height:1.45;background:white;padding:9px 0;border:0;font-size:18px;outline:none!important}
+.action{background:var(--lime);color:#0b3632;border-radius:8px;padding:12px 22px;display:flex;align-items:center;gap:17px;font-size:15px}
+.action:hover{background:#d5ffa4}
+.examples{margin-top:16px;flex-wrap:wrap;gap:8px;color:#d5e8df;font-size:13px}
+.examples>span{margin-right:5px}
+.examples button{border:1px solid #61837a;font-weight:500;border-radius:30px;padding:5px 14px;color:#eefaf2}
+.examples button:hover,.examples button.current{background:#204f47;border-color:#c2f591;color:var(--lime)}
+section.wrap{padding:26px 0 0}
+.pair{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.25fr);gap:19px}
+.card,details.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 6px #0c342606;min-width:0}
+.card{padding:23px 25px}
+.card.dark{background:var(--code);color:white;border-color:var(--code)}
+.dark .kicker,.dark .mini{color:#adccc1}
+.dark .small{color:var(--lime);border-color:#4b706a}
+.small{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:7px;padding:5px 11px}
+.small:hover{background:#7faca026}
+.mini,footer{font-size:13px;color:var(--muted)}
+.big{font-size:clamp(2rem,3.3vw,3rem);margin-bottom:11px;overflow-wrap:anywhere}
+#answer{display:flex;flex-direction:column;min-height:300px}
+#results{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:170px;padding:19px 0}
+.tally{font-size:22px;color:var(--brand);font-weight:650;letter-spacing:-.02em}
+#note{border-top:1px solid var(--line);padding-top:13px}
+.metric{font-variant-numeric:tabular-nums}
+.viewer{overflow:auto;max-height:306px}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #e7ece9;white-space:nowrap}
+th{background:#eff5f1;color:#4a655b;font-size:12px;text-transform:uppercase;font-weight:650;letter-spacing:.04em;position:sticky;top:0}
+td.num{text-align:right;font-family:var(--mono)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.62 var(--mono);tab-size:2}
+#sql{margin-top:17px;color:#e0f1ed}
+.kw{color:#baf690}.str{color:#ffc998}
+#warning{background:#fff5e8;border-color:#ebc39f;color:#753c10;padding:20px 24px}
+details.panel{margin-top:18px}
+summary{list-style:none;font-weight:600;padding:17px 24px;display:flex;align-items:center;gap:13px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:22px;font-weight:400;margin-left:auto;line-height:1}
+details[open]>summary::after{content:'−'}
+summary .mini{font-weight:400}
+summary:hover{color:var(--brand)}
+.body{padding:0 24px 22px}
+.body p{max-width:810px;margin:10px 0}
+#attention{margin:14px 0}
+#attention td,#attention th{font-family:var(--mono);text-transform:none;text-align:center;font-size:12px;padding:8px 12px;border:2px solid white;border-radius:5px}
+#tokens{flex-wrap:wrap;gap:7px;margin-top:14px}
+.tag{background:#eaf3eb;color:#265f4d;padding:5px 10px;font:12px/1.5 var(--mono);border-radius:6px}
+footer{margin:21px 0 35px}
+footer summary{padding:0;font-size:12px}
+footer details pre{font-size:11px;max-height:180px;overflow:auto;background:white;padding:16px}
+.benchHero .wrap{padding:31px 0}
+.benchHero h1{font-size:clamp(2.4rem,4vw,3.3rem)}
+.benchHero p{max-width:800px}
+.filters{flex-wrap:wrap;gap:9px}
+select{border:1px solid #bdcec4;background:#fff;border-radius:8px;font-size:14px;padding:9px 29px 9px 12px;max-width:100%}
+#study{color:var(--ink);min-width:200px}
+.board{display:grid;grid-template-columns:1.12fr 1fr;gap:34px;align-items:center}
+.barline{display:grid;grid-template-columns:124px auto 47px;align-items:center;gap:14px;margin-top:14px;font-size:14px}
+.track{border-radius:5px;background:#ebf0eb;height:15px;overflow:hidden}
+.fill{height:100%;background:#93afa1;border-radius:4px}
+.barline:last-child .fill{background:var(--brand)}
+.barline b{text-align:right;font-family:var(--mono)}
+#review{margin-top:20px}
+#review .filters{margin-top:15px}
+#case{flex:1;min-width:min(210px,100%);text-overflow:ellipsis}
+#questionText{font:normal 25px/1.3 Georgia,serif;letter-spacing:-.02em;margin:11px 0 17px}
+#review .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.compare{background:#f1f5ef;padding:17px 19px;border-radius:10px}
+.compare pre{font-size:12px;line-height:1.55;margin:12px 0;max-height:290px;overflow:auto}
+.preview{border-top:1px solid #d0dbd2;padding-top:12px;overflow-wrap:anywhere}
+.preview code{font-size:12px}
+#verdict{padding:4px 10px;border-radius:5px;background:#e0f5db;color:#14603e;font-weight:600;font-size:13px}
+#verdict.bad{background:#fff1e3;color:var(--warn)}
+#inspect{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+#load{color:var(--brand)}
+.break{flex-wrap:wrap}
+@media(max-width:850px){
+.pair,.board,#review .pair{grid-template-columns:minmax(0,1fr)}.board{gap:15px}#answer{min-height:0}#results{min-height:130px}.tabs{margin-left:23px}.card{padding:20px}.hero .wrap{padding:27px 0}#art{opacity:.58}.card.dark{padding:20px}#art{width:58%}summary .mini{display:none}.status{font-size:12px}.hero p{max-width:560px}
+}
+@media(max-width:600px){
+nav{flex-wrap:wrap;gap:0;min-height:auto;padding-top:14px}.tabs{order:3;width:100%;height:48px;margin-left:0;gap:22px}.status{margin-left:auto}.brand{font-size:20px}.brand svg{width:23px}.hero .wrap{padding:24px 0}.hero p{font-size:14px}#art{display:none}
+form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px}form>svg{display:none}.benchHero h1{margin-top:13px}form textarea{width:100%;font-size:16px;padding:6px 3px}.action{padding:10px;justify-content:center}.examples{gap:6px;margin-top:12px}.examples>span{display:none}.examples button{font-size:12px;padding:5px 10px}.wrap{width:92%}.card,.card.dark{padding:16px}section.wrap{padding-top:16px}.pair{gap:13px}#sql{font-size:12px}.body{padding:0 16px 14px}summary{padding:16px}.mini{font-size:12px}.barline{grid-template-columns:100px auto 35px;gap:8px;font-size:13px}.compare{padding:12px}.filters>*{max-width:100%}#questionText{font-size:22px}#case{flex-basis:100%}
+}
+
+#splits{margin-top:18px}#splits .viewer{margin-top:10px}#splits td:last-child{font-weight:700;color:var(--brand)}
+#results{gap:7px}#csv{color:var(--brand);border:1px solid #ccdbd0}#origin{color:var(--brand)}
+.databar{display:grid;grid-template-columns:minmax(84px,auto) minmax(30px,1fr) auto;align-items:center;column-gap:15px;row-gap:13px;font-size:14px;max-height:305px;overflow:auto;padding:3px 6px 3px 0}
+.databar .rail{height:12px;background:#eef3ed;border-radius:4px;overflow:hidden}
+.databar .rail div{height:100%;border-radius:4px;background:#66ad89}
+.databar .rail:nth-child(2) div{background:#006850}
+.databar strong{font:600 13px var(--mono);text-align:right}
+#results .mini{margin:0 0 5px}
+#results .viewer{width:100%}
+#plan{white-space:pre-line}
+#results .tally {font-size:20px}
+#results .big{margin-bottom:4px}
+#splits table{width:100%}
+#splits td:nth-child(n+2),#splits th:nth-child(n+2){text-align:right}
+#splits td:first-child{white-space:normal}
+#origin{white-space:normal}
+@media(max-width:600px){.databar{column-gap:10px;font-size:13px}.databar strong{font-size:12px}.card .row{gap:8px}#splits td{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+<nav class="wrap" aria-label="Main">
+<div class="brand"><svg aria-hidden="true" width="29" height="30" viewBox="0 0 32 32" fill="none" stroke="#c2f591" stroke-linejoin="round" stroke-width="2.2"><path d="M2 8 16 2 30 8 16 14Z" fill="#c2f591"/><path d="M2 13V17L16 23 30 17V13M2 21V24L16 30 30 24V21"/></svg>AskSQL <span class="ver">v3</span></div>
+<div class="tabs"><button id="labTab" aria-controls="lab" aria-pressed="true">Query lab</button><button id="benchTab" aria-controls="bench" aria-pressed="false">Evaluation</button></div>
+<span class="status"><i class="dot"></i><span id="status">Loading locally</span></span>
+</nav>
+</header>
+<main>
+<div id="lab">
+<div class="hero">
+<svg aria-hidden="true" id="art" viewBox="0 0 660 300" preserveAspectRatio="none"></svg>
+<div class="wrap">
+<div class="kicker">Fictional retail store &nbsp; / &nbsp; 2022–2025</div>
+<h1>Ask the store.</h1>
+<p>Explore 20,000 orders, 2,000 customers and 300 products in plain English.</p>
+<form id="form">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="#52756b" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<textarea rows="1" aria-label="Your retail question" id="question" maxlength="480" autocomplete="off" required spellcheck="false" placeholder="Ask about sales, customers or products">What were the top 5 dates for Garden revenue in 2024?</textarea>
+<button class="action" id="ask" disabled>Run query <svg aria-hidden="true" viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 9H16 M9 2 16 9 9 16"/></svg></button>
+</form>
+<div class="examples" id="examples"><span>Try a question</span></div>
+</div>
+</div>
+<section class="wrap" aria-label="Query output">
+<noscript>Open the downloaded file in a browser with JavaScript enabled to use the model.</noscript>
+<div id="warning" class="card" role="alert" hidden></div>
+<div class="pair" id="output">
+<article class="card" id="answer" aria-live="polite">
+<div class="row between"><h2 class="kicker" id="resultTitle">Query result</h2><div class="row"><span class="mini metric" id="size"></span><button class="small" id="csv" aria-label="Export shown rows as CSV">CSV ↓</button></div></div>
+<div id="results">Opening the local database…</div>
+<p class="mini" id="note">Check the measure and filters in the SQL. A query can run and still answer the wrong question.</p>
+</article>
+<article class="card dark">
+<div class="row between"><h2 class="kicker">Generated SQL</h2><button id="copy" class="small">Copy SQL</button></div>
+<pre id="sql" tabindex="0"></pre>
+</article>
+</div>
+<details class="panel" id="inside" hidden>
+<summary>How the query was built <span class="mini" id="origin">Model decisions, filters and attention</span></summary>
+<div class="body">
+<p id="plan"></p><div id="tokens" class="row"></div>
+<div id="neural"><p class="mini">The model reads the words and placeholders below. At the end of the question, each head distributes 100% of its attention across the sequence. Darker green indicates a larger share. Attention alone cannot establish why the model chose a query.</p>
+<div id="attention" class="viewer"></div>
+<p class="mini" id="wordkey"></p></div>
+</div></details>
+<details class="panel" id="about"><summary>What can I ask? <span class="mini">Data, supported questions and limits</span></summary>
+<div class="body">
+<h3>One synthetic store, four tables</h3>
+<p>Try asking about a price, receipt, customer, sales period or product ranking. Use a calendar date between 2022 and 2025 or an order number from 1 through 20,000. Completed orders count toward sales. Prices in the database use cents.</p>
+<div class="viewer"><table><thead><tr><th>Table</th><th>Rows</th><th>Fields</th></tr></thead>
+<tbody><tr><td>customers</td><td>2,000</td><td>customer_id, name, city, state</td></tr><tr><td>products</td><td>300</td><td>product_id, name, category, price_cents</td></tr><tr><td>orders</td><td>20,000</td><td>order_id, customer_id, ordered_on, status</td></tr><tr><td>order_items</td><td>59,702</td><td>order_id, product_id, quantity, unit_price_cents</td></tr></tbody></table></div>
+<p>For grouped sales questions, a transformer predicts the measure, grouping and sort order. Rules check the filters and assemble the SQL. The earlier model handles other requests from a library of 69 query patterns. Simple lookups can select fields directly. Expand the query explanation to see the path taken.</p>
+<p>Try “Which 5 cities sold the most units in 2024?” or “How much did Emma O’Neil spend in 2023?” The store tracks sales and order status. Profit, inventory and complex comparisons are outside its scope. A recognized name can also be mistaken for a filter.</p>
+<p class="mini">The trained weights, database and SQL engine are embedded here. Questions stay in this browser. Only the first 100 result rows are displayed.</p>
+</div></details>
+</section>
+</div>
+<div id="bench" hidden>
+<div class="hero benchHero">
+<div class="wrap">
+<div class="row between break"><div class="kicker">Evaluation &nbsp; / &nbsp; Two store instances</div>
+<select id="study" aria-label="Question set"><option value="challenge">60 new questions</option><option value="fresh">100 earlier questions · set B</option><option value="previous">100 earlier questions · set A</option></select></div>
+<h1>How often was it right?</h1>
+<p id="intro"></p>
+</div></div>
+<section class="wrap" aria-label="Evaluation results">
+<div class="card board">
+<div><h2>Matches on both stores</h2><div id="bars"></div></div>
+<div><p id="breakdown"></p><p class="mini" style="margin-top:8px">A second database changes locations, prices and transactions. Matching both reduces lucky answers. Unanswered questions and broken SQL count as misses.</p></div>
+</div>
+<div class="card" id="splits">
+<div class="row between break"><h2>By question type</h2><span class="mini">Correct on both databases</span></div>
+<div class="viewer"><table><thead><tr><th>Question type</th><th>V2</th><th>V3</th></tr></thead><tbody id="splitRows"></tbody></table></div>
+</div>
+<div class="card" id="review">
+<div class="row between break"><h2>Inspect a prediction</h2><span id="position" class="mini"></span></div>
+<div class="filters">
+<select id="method" aria-label="Model version"><option value="v3">V3 hybrid</option><option value="guided">V2 guided</option></select>
+<select id="filter" aria-label="Outcome"><option value="all">All outcomes</option><option value="both">Matched both</option><option value="wrong">Wrong rows</option><option value="skip">No query</option><option value="invalid">SQL error</option></select>
+<select id="case" aria-label="Question"></select>
+<button id="prev" class="small" aria-label="Previous case">←</button><button id="next" class="small" aria-label="Next case">→</button>
+</div>
+<div id="inspect">
+<div class="row between break"><span class="kicker" id="topic"></span><span id="verdict"></span></div>
+<h3 id="questionText"></h3>
+<div class="pair">
+<div class="compare"><h3>Predicted SQL</h3><pre id="guess"></pre><div class="preview" id="guessPreview"></div></div>
+<div class="compare"><h3>Reference SQL</h3><pre id="gold"></pre><div class="preview" id="goldPreview"></div></div>
+</div>
+<div class="row between break" style="margin-top:16px"><span class="mini">Previews show up to three rows. Scoring compares the full result.</span><button id="load" class="small">Try in query lab →</button></div>
+</div>
+</div>
+<details class="panel"><summary>How the comparison works</summary><div class="body">
+<p>The new 60-question test was written by AI after freezing v3. The author knew the design. The other two sets had already informed development. Independent human evaluation is still open.</p>
+<p>V2 selects a SQL pattern and fills in typed values. V3 combines a new transformer, a rule-based SQL builder, direct field selection and the v2 model. The score measures the full application. The new network saw no labeled examples of six pairs of measures and groups. Language rules and earlier models can still contain clues about those concepts.</p>
+<p>Both models use the same questions. The second store has different locations, prices and transactions. A match requires all row values, column counts, duplicates and any requested ordering to agree. When store A differs, the prediction has already failed. Matching both stores still cannot prove two queries are equivalent.</p></div></details>
+<details class="panel" id="regression"><summary>Original generated questions <span class="mini">12,576 checks on previously known templates</span></summary>
+<div class="body"><p>These older tests use one database. V3 was designed around their known failures. The templates repeat with different values, so the results measure regression coverage.</p>
+<div class="viewer"><table><thead><tr><th>Old split</th><th>Questions</th><th>V2</th><th>V3</th></tr></thead><tbody>__PREVIOUS_SPLITS__</tbody></table></div>
+<p class="mini">The four old gaps were order metadata, ranking sales dates, monthly sales with regional and category filters, and customer thresholds by state.</p>
+</div></details>
+</section>
+</div>
+</main>
+<div class="wrap"><footer>
+<div class="row between break"><span>AskSQL &nbsp; · &nbsp; Two locally trained transformers &nbsp; · &nbsp; SQLite</span><span>Offline edition &nbsp; / &nbsp; v3.0</span></div>
+<details><summary>sql.js 1.13.0 license and authors</summary><pre>__LICENSE__</pre></details>
+</footer></div>
+<script type="application/json" id="spec">__SPEC__</script>
+<script type="application/json" id="composer">__COMPOSER__</script>
+<script type="application/json" id="scores">__SCORES__</script>
+<script type="application/octet-stream" id="wasm">__WASM__</script>
+<script type="application/octet-stream" id="db">__DB__</script>
+<script>__SQLJS__</script>
+<script>__ENGINE__</script>
+<script>__APP__</script>
+</body>
+</html>
