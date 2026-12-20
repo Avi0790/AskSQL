@@ -1,14 +1,18 @@
 # AskSQL
 
-**[Open AskSQL](https://avi0790.github.io/AskSQL/)** · [Two-minute walkthrough](docs/demo.md) · [Check the evidence](https://avi0790.github.io/AskSQL/#evaluation) · [Contribute questions](https://avi0790.github.io/AskSQL/#questions)
+**[Try the spreadsheet demo](https://avi0790.github.io/AskSQL/#sample)** · [See the results](https://avi0790.github.io/AskSQL/#evaluation) · [Two-minute walkthrough](docs/demo.md) · [Contribute questions](https://avi0790.github.io/AskSQL/#sheet-questions)
 
-AskSQL is a **rule-based SQL compiler** with two experimental language models for a fictional retail store. Ask a supported question about a spreadsheet or the store, see the exact SQL and check the result. Queries run locally in SQLite. The [standalone page](index.html) works offline after download. No account, server or API key is needed.
+AskSQL answers supported questions about a CSV, TSV or Excel worksheet in the browser. It shows the calculation, the generated SQL and the rows behind the answer. A small transformer picks a calculation for conversational questions that the spreadsheet grammar cannot parse. SQLite runs the query locally. The [standalone page](index.html) works offline after download. No account, server or API key is needed.
+
+On 48 answerable **AI-written development questions**, v5 matched 46 with the model enabled and 12 with it disabled. A separate keyword classifier also matched 46. This establishes that the model changes answers in this implementation. The test shows no advantage over that keyword alternative. Human testing is pending.
 
 ## Try a file
 
-1. Select **Get sample CSV**, then **Open file**. You can also drop your own CSV, TSV or XLSX file onto the query lab.
-2. Inspect the first rows and the column details. Check types, blanks and examples. The calculation controls and suggested questions adapt to the current columns.
-3. Try these questions using the sample. Change a filter and check how the SQL and rows change.
+1. [Open the six-row sample](https://avi0790.github.io/AskSQL/#sample) or choose **Open file** and select a CSV, TSV or XLSX file. You can also drop a file into the query lab.
+2. Ask **Which Region brought in the most Sales?** on the sample. Switch **Use file model** off and back on. Check the calculation beside the method badge, then expand **How the query was built**.
+3. Click West in the file overview. Its two sales of 260 and 120 explain the 380 result. The overview always covers the entire sheet, even when the question filters rows. Change its measure or breakdown to explore the data.
+4. Ask **Sum Sales**, then **By Product**, then **What about West?**. The last answer has Bench 260 and Planter 120. A follow-up can change one grouping or add a filter. The previous successful calculation stays in the current tab until the file changes.
+5. Try **Tell me about Sales**. Pick a specific calculation from the clarification choices. For unfamiliar files, inspect the column types, blanks and examples before choosing a measure.
 
 | Question | Expected result |
 | --- | --- |
@@ -20,9 +24,30 @@ AskSQL is a **rule-based SQL compiler** with two experimental language models fo
 
 **How the file path works.** [The importer](web/files.mjs) reads UTF-8 text or an Excel worksheet and creates a separate, read-only SQLite table in memory. [The grammar](web/table.mjs) matches your column names, aggregates, groupings, ranking requests, date periods and simple filters joined with `and`. Use backticks around column names that contain keywords. Inputs are parsed as questions. Raw SQL is never accepted as a command.
 
-**Limits.** Use a single table with unique headers, up to 12 MiB, 100,000 data rows, 100 columns and one million cells. Excel supports visible worksheets with plain data in modern browsers. Export formulas, merged cells or unusually formatted workbooks as values first. The importer skips empty records, trims cells, treats blanks as NULL and conservatively recognizes numbers and ISO dates. Mixed columns, IDs and leading-zero codes can remain text. Verify monetary precision and date formats. File mode has no joins, general chat, model inference or forecasting.
+**Limits.** Use a single table with unique headers, up to 12 MiB, 100,000 data rows, 100 columns and one million cells. Excel supports visible worksheets with plain data in modern browsers. Export formulas, merged cells or unusually formatted workbooks as values first. The importer skips empty records, trims cells, treats blanks as NULL and conservatively recognizes numbers and ISO dates. Mixed columns, IDs and leading-zero codes can remain text. Verify monetary precision and date formats. File mode handles one table and one calculation at a time. Joins, general conversation and forecasting are outside its scope.
 
 **Privacy.** The application reads files in the tab. There is no server-side processing, analytics or local storage of your table. Removing or replacing a file closes the in-memory database. Results and CSV exports show at most 100 rows. Downloaded files stay on your device. The browser tests exercise imports with networking disabled.
+
+## What the spreadsheet model contributes
+
+[Training](asksql/train_intent.py) used 211 synthetic base phrases and generated 30,720 training examples, including 23,466 unique sequences. The 49,450-parameter PyTorch transformer has two causal attention layers with four heads each. The [browser runtime](web/network.mjs) loads the [saved weights](models/intent.json) and runs inference in JavaScript. Tests compare 15 probability vectors with PyTorch and check that substituting an alternative prediction changes the calculation.
+
+[The file planner](web/intent.mjs) tries direct grammar first. On the fallback path it identifies columns, represents them with placeholders and sets aside filters. The model chooses sum, average, minimum, maximum, count, distinct count, row count, highest group total, lowest group total or clarification. The top score must reach 0.82 and beat the next score by at least 0.35. These are heuristic thresholds. Scores have not been calibrated as probabilities of correctness. Validation can reject the proposed operation. It never substitutes a different operation on that path.
+
+[Run the comparison](tools/file_study.mjs) · [Cases and reference SQL](tools/file_cases.mjs) · [All controls](tools/file_methods.mjs) · [First run](reports/files_pilot.json) · [Current replay](reports/files_v5.json)
+
+| Spreadsheet method | Matched out of 48 | Wrong answers | Missed by declining | Correct declines out of 12 |
+| --- | ---: | ---: | ---: | ---: |
+| Original v4 grammar | 12 | 1 | 35 | 12 |
+| V5 with model disabled | 12 | 0 | 36 | 12 |
+| Always predict sum | 21 | 5 | 22 | 12 |
+| Force least likely prediction | 12 | 5 | 31 | 12 |
+| Separate keyword classifier | 46 | 0 | 2 | 12 |
+| **V5 with trained model** | **46** | **0** | **2** | **12** |
+
+Each question runs on two different tables for its domain, covering customer support, freight and marketing. Matching requires the complete ordered result from reference SQL on both tables. A declined answerable question is a miss. The other 12 questions require clarification or refusal. All v5 interventions keep the field matcher, validation, direct grammar and compiler fixed. Disabling the model forces clarification on the fallback path. Forced labels use a score of one. A competing keyword classifier selects its own operation from the same masked wording.
+
+The first run matched 44/48 with either the transformer or keywords. Parser fixes to year filters and “filled in” improved both to 46/48 on these same questions. The trained weights stayed unchanged. The two remaining misses involve “have we got” and “if we ignore duplicates”. The keyword version emitted the same SQL or declined on all 60 cases. The author knew the training patterns and built the tests, so familiar language can overlap. These counts cannot estimate accuracy for other people, spreadsheets or phrasing. Check the SQL and source rows before relying on an answer.
 
 ## What the demo store can answer
 
@@ -64,7 +89,7 @@ All 260 questions were AI-written. We saw these cases while improving v4. This i
 
 Every decline counts as a miss. The [evaluator](asksql/review.py) compares the complete answer with the reference on the original store and a second store with different locations, prices and transactions. It checks duplicate rows, column counts and requested ordering. The [report](reports/review.json) includes every issued query and decline. These results do not establish that the compiler always detects omitted conditions.
 
-**Independent human testing is pending.** The [question form](https://avi0790.github.io/AskSQL/#questions) collects three questions and their intended meanings before showing the demo. It downloads a local JSON file. [The evaluation protocol](docs/human.md) describes intake, reference labeling and separate scoring of answers and appropriate refusals for 5–10 volunteers. No human results are claimed.
+**Independent human testing is pending.** Use the [spreadsheet form](https://avi0790.github.io/AskSQL/#sheet-questions) to test v5. The separate [retail question form](https://avi0790.github.io/AskSQL/#questions) collects three questions and their intended meanings before showing the demo. It downloads a local JSON file. [The evaluation protocol](docs/human.md) describes intake, reference labeling and separate scoring of answers and appropriate refusals for 5–10 volunteers. No human results are claimed.
 
 ## Reproduce locally
 
@@ -73,6 +98,7 @@ Use Node.js 22+ and Python 3.11+. Only the optional training and model parity ch
 ```sh
 node tools/query.mjs "Which product sells the most?"
 node --test tests/*.test.mjs
+node tools/file_study.mjs --check
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -82,15 +108,31 @@ python -m asksql.review --check
 python -m asksql.build --check
 ```
 
-To rebuild after changing the compiler, run `python -m asksql.review` followed by `python -m asksql.build`. The original v3 artifacts and `tools/ask.mjs` are preserved for replay. The current entry point is `tools/query.mjs`.
+For the spreadsheet path, run `node tools/file_study.mjs` to regenerate its report, then `python -m asksql.build` to rebuild the standalone page. For the store, run `python -m asksql.review` before building. The store CLI is `tools/query.mjs`. The original v3 artifacts and `tools/ask.mjs` are preserved for replay.
 
-For optional browser tests, install Playwright and openpyxl, then run the following commands. Both scripts take `--chromium /path/to/chromium` if you already have a browser.
+To retrain the spreadsheet classifier, install PyTorch in the environment above. Training was reproduced with PyTorch 2.9.1 on CPU. This writes to a separate path to preserve the shipped model.
+
+```sh
+python -m asksql.train_intent --out /tmp/intent.json
+cmp /tmp/intent.json models/intent.json
+```
+
+To verify the original pilot, run these commands **in a disposable copy** of the v5 release. The patch restores the earlier planner and study code, and the run overwrites the copy’s current results.
+
+```sh
+git apply reports/pilot.patch
+node tools/file_study.mjs
+cmp reports/files_v5.json reports/files_pilot.json
+```
+
+For optional browser tests, install Playwright and openpyxl, then run the following commands. All three scripts take `--chromium /path/to/chromium` if you already have a browser.
 
 ```sh
 python -m pip install playwright openpyxl
 python -m playwright install chromium
 python tools/browser_test.py
 python tools/files_browser_test.py
+python tools/v5_browser_test.py
 ```
 
-The bundled [sql.js](https://github.com/sql-js/sql.js) 1.13.0 runtime includes its [MIT license](web/vendor/LICENSE) and [authors](web/vendor/AUTHORS). The two experimental transformers were trained from scratch in PyTorch. The application, models, tests and documentation were developed with AI assistance.
+The bundled [sql.js](https://github.com/sql-js/sql.js) 1.13.0 runtime includes its [MIT license](web/vendor/LICENSE) and [authors](web/vendor/AUTHORS). The spreadsheet and retail transformers were trained from scratch in PyTorch. The application, models, tests and documentation were developed with AI assistance.
