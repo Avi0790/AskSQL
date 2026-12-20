@@ -1,31 +1,21 @@
-# Two-minute project walkthrough
+# A two-minute walkthrough
 
-## 1. Start with a business question
+Use the [live page](https://avi0790.github.io/AskSQL/) and the included fictional sample. Hide personal tabs, downloads and notifications before recording.
 
-Open [index.html](../index.html) locally. The default question asks for the five highest-revenue dates for Garden products in 2024. The leading date is June 10 with $418.44 in completed sales.
+## 0:00–0:25 · Show the problem
 
-Point to the generated SQL. The application joins orders, line items and products, limits the date range, filters for Garden and completed status, and ranks the daily totals. Use **CSV** to download the five displayed rows.
+A manager wants to know which region generated the most sales. Open **Get sample CSV**, then **Open file**. Show the six rows and expand the column details. The spreadsheet stays in the browser.
 
-## 2. Change one word
+## 0:25–0:55 · Verify a calculation
 
-Type each of these prompts. Keep the month unchanged.
+Ask “Which Region has the highest Sales?” West leads with 380. Its two sales were 260 and 120. Point out `SUM`, `GROUP BY` and the descending sort. Change the question to “Sum Sales where Region = East and Product = Planter”. The result is 150 from 90 plus 60.
 
-| English question | Expected answer | Calculation |
-| --- | --- | --- |
-| Which product ranked first by units in March 2025? | Grid Notebook · 54 | Sum of quantities |
-| Which product ranked first by orders in March 2025? | Cold Brew · 26 | Distinct order IDs |
-| Which product ranked first by customers in March 2025? | Canvas Tote · 22 | Distinct customer IDs |
+## 0:55–1:25 · Show a boundary
 
-This example is built into the synthetic data. A single shopper can order multiple times and any one order can include several units. That is why the three leaders differ.
+Select **Remove file**. Ask “How many customers in Texas who bought more than 5 items?” The demo counts 135, using quantities across completed purchases. Point to the state filter and the threshold after grouping. Add “per order”. The program declines because this requires a different calculation.
 
-## 3. Explain the model
+## 1:25–2:00 · Explain the experiment
 
-Choose **Monthly sales**, then expand **How the query was built**. The model predicts revenue grouped by month. The code supplies the actual category, state and date values, then runs SQLite. The heatmap shows how attention was distributed at the last input position.
+Open **Evaluation**. The store includes an experimental transformer trained to predict three parts of a query. Replacing its predictions changed one query across 260 AI-written tests and improved that result. This finding motivated the emphasis on explicit rules, inspectable SQL and checks for dropped conditions. The new version matches 208 known questions on both stores and declines 52. File queries use column-aware rules. Independent user testing is still pending.
 
-Choose **Order details** to show a case where a direct selection is sufficient. The interface identifies this path and hides the attention chart.
-
-## 4. Show a failure
-
-Open **Evaluation** and select **Wrong rows**. Try case 015. The request asks for the number of different products sold per day. The system counts orders instead. One order may contain several products, so the difference matters.
-
-The most informative result is 45 matches out of 60 newly written questions on both database instances. Seven queries gave wrong results and eight requests were declined. Discuss how a future version might ask for clarification when several measures are plausible. The older template checks are useful for detecting regressions.
+Avoid claims about time savings, unseen-user accuracy or the transformer improving results. The evidence here covers synthetic data and development checks.

@@ -1,5 +1,7 @@
 # From a question to rows
 
+> **Archived v3 documentation.** See [the current compiler and model comparison](../README.md) for v4. The v3 model intervention changed one of 260 queries and showed no measurable benefit from its predictions.
+
 ## A worked example
 
 Consider “Show monthly sales for Audio in Indiana in 2024.” The first two rows in the demo are January with $824.90 and February with $2,733.09.

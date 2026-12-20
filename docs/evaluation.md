@@ -1,5 +1,7 @@
 # How AskSQL v3 was evaluated
 
+> **Archived v3 documentation.** See [the current compiler and model comparison](../README.md) for v4. The v3 model intervention changed one of 260 queries and showed no measurable benefit from its predictions.
+
 **The main result is 45 out of 60.** The new test contains AI-written questions created after locking the model, parser, compiler, data and evaluator. The author knew the project's design. These are targeted tests for one schema. Independent human testing remains open.
 
 ## New questions
