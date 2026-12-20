@@ -28,7 +28,17 @@ def build() -> str:
     # These modules use named exports only. Keeping the same source in both
     # runtimes avoids maintaining a second browser implementation of the model.
     engine = ""
-    for name in ["network", "grounding", "compiler", "planner", "retail", "files", "table"]:
+    for name in [
+        "network",
+        "grounding",
+        "compiler",
+        "planner",
+        "retail",
+        "files",
+        "table",
+        "intent",
+        "example",
+    ]:
         code = text(WEB / f"{name}.mjs")
         code = re.sub(r"^import .*?;$", "", code, flags=re.M)
         engine += re.sub(r"^export (?=(?:async )?function )", "", code, flags=re.M) + "\n"
@@ -66,6 +76,9 @@ def build() -> str:
         )
         control_rows += f"<tr><td>{label}</td>{cells}</tr>"
     chunks = {
+        "INTENT": encode(json.loads(text(ROOT / "models/intent.json"))),
+        "FILE_STUDY": encode(json.loads(text(reports / "files_v5.json"))),
+        "FILE_PILOT": encode(json.loads(text(reports / "files_pilot.json"))["results"]),
         "CONTROL_ROWS": control_rows,
         "ENGINE": engine,
         "APP": text(WEB / "ui.js"),
