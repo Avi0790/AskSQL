@@ -3,12 +3,14 @@ const $ = (id) => document.getElementById(id);
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const spec = JSON.parse($("spec").textContent),
   composer = JSON.parse($("composer").textContent);
-const { predict } = createEngine(spec, composer);
+const predict = createRetail(spec, composer);
+let SQLlib,
+  activeFile = null;
 const own = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
 const studies = JSON.parse($("scores").textContent);
 let storeDB = null,
   current = "";
-const samples = [
+const demoSamples = [
   ["Top dates", "What were the top 5 dates for Garden revenue in 2024?"],
   ["Monthly sales", "Show monthly sales for Audio in Indiana in 2024."],
   [
@@ -19,7 +21,8 @@ const samples = [
   ["Units by city", "Which 5 cities sold the most units in 2024?"],
   ["Customer spend", "How much did Emma O'Neil spend in 2023?"],
 ];
-let lastTable = null;
+let samples = demoSamples,
+  lastTable = null;
 const el = (tag, text = "", cls = "") => {
   const e = document.createElement(tag);
   e.textContent = text;
@@ -33,16 +36,20 @@ const money = new Intl.NumberFormat("en-US", {
 const numeric = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
 const plain = (s) => s.replaceAll("_", " ").replaceAll(".", " · ");
 function display(v, k) {
+  if (activeFile && v !== null) return String(v);
   if (v === null) return "NULL";
   if (typeof v !== "number") return String(v);
   if (/_usd$/i.test(k)) return money.format(v);
   return k.endsWith("_id") ? String(v) : numeric.format(v);
 }
 function writeSQL(q, target) {
-  const text = q.replace(
-    /'(?:''|[^'])*'| (?:LEFT JOIN|JOIN|WHERE|FROM|GROUP BY|ORDER BY|HAVING|LIMIT|AND) /g,
-    (m) => (m[0] === "'" ? m : "\n" + (m === " AND " ? "  " : "") + m.slice(1)),
-  );
+  const text = activeFile
+    ? q
+    : q.replace(
+        /'(?:''|[^'])*'| (?:LEFT JOIN|JOIN|WHERE|FROM|GROUP BY|ORDER BY|HAVING|LIMIT|AND) /g,
+        (m) =>
+          m[0] === "'" ? m : "\n" + (m === " AND " ? "  " : "") + m.slice(1),
+      );
   const tokens = text.split(
     /('(?:''|[^'])*'|\b(?:SELECT|DISTINCT|FROM|AS|ON|USING|JOIN|WHERE|GROUP BY|ORDER BY|AND|OR|DESC|ASC|LIMIT|HAVING|BETWEEN|NOT|EXISTS|IN|LEFT)\b)/g,
   );
@@ -55,7 +62,7 @@ function writeSQL(q, target) {
   );
 }
 function readRows(sql) {
-  const query = storeDB.prepare(sql);
+  const query = (activeFile?.db || storeDB).prepare(sql);
   try {
     const cols = query.getColumnNames(),
       rows = [];
@@ -67,12 +74,12 @@ function readRows(sql) {
 }
 $("csv").onclick = () => {
   if (!lastTable) return;
-  // Values come from the included store. Quote CSV fields and neutralize spreadsheet formulas.
+  // Quote CSV fields and neutralize spreadsheet formulas.
   const field = (value) => {
     const x = String(value ?? "");
     return (
       '"' +
-      (typeof value === "string" && /^[=+\-@\t\r]/.test(x) ? "'" : "") +
+      (typeof value === "string" && /^\s*[=+\-@\t\r]/.test(x) ? "'" : "") +
       x.replaceAll('"', '""') +
       '"'
     );
@@ -106,6 +113,7 @@ function showRows({ rows, cols, more }, label) {
     return;
   }
   if (
+    (!activeFile || !["preview", "ranked rows"].includes(label)) &&
     rows.length > 1 &&
     rows.length <= 24 &&
     cols.length === 2 &&
@@ -132,6 +140,7 @@ function showRows({ rows, cols, more }, label) {
     return;
   }
   if (
+    (!activeFile || !["preview", "ranked rows"].includes(label)) &&
     rows.length === 1 &&
     (cols.length === 1 || (cols.length === 2 && typeof rows[0][1] === "number"))
   ) {
@@ -171,20 +180,25 @@ function showRows({ rows, cols, more }, label) {
 }
 function explain(out) {
   const route = {
-    composed: "Composed query",
+    file: "Local file · rules",
+    rules: "Retail rules",
+    composed: "Rules + experimental proposal",
     guided: "V2 pattern selection",
     fields: "Direct field selection",
   }[out.route];
   const cleanLabel = plain(out.label).replace(/^none · /, "");
   $("origin").textContent = route + " · " + cleanLabel;
   let note =
-    out.route === "fields"
+    out.details ||
+    (out.route === "fields"
       ? "The parser chose fields directly from the question. This query uses no neural prediction."
       : out.route === "guided"
         ? "The earlier transformer ranked 69 patterns. The selected pattern was " +
           cleanLabel +
           "."
-        : "The new transformer proposed " + out.axes.join(" · ") + ".";
+        : "The experimental v3 transformer proposed " +
+          out.axes.join(" · ") +
+          ".");
   if (out.plan) {
     const p = out.plan;
     note +=
@@ -206,8 +220,8 @@ function explain(out) {
     note +=
       " The builder checks the question for explicit instructions and can override the model.";
   }
-  if (out.slots.end) note += " The end date is exclusive.";
-  if (!out.slots.status && out.sql.includes("'completed'"))
+  if (!out.details && out.slots.end) note += " The end date is exclusive.";
+  if (!out.details && !out.slots.status && out.sql.includes("'completed'"))
     note += " Only completed orders are included.";
   $("plan").textContent = note;
   $("neural").hidden = !out.attention;
@@ -260,6 +274,7 @@ function explain(out) {
 function run() {
   if (!storeDB) return;
   const q = $("question").value.trim();
+  lastTable = null;
   $("output").hidden = $("inside").hidden = $("warning").hidden = true;
   $("copy").textContent = "Copy SQL";
   for (const [i, button] of Array.from(
@@ -268,7 +283,14 @@ function run() {
     button.classList.toggle("current", samples[i][1] === q);
   current = "";
   try {
-    const out = predict(q);
+    const out = activeFile ? filePlan(q, activeFile.columns) : predict(q);
+    $("note").textContent =
+      out.details ||
+      "Check the measure and filters in the SQL. " +
+        (out.sql.includes("'completed'")
+          ? "Only completed orders are included. "
+          : "") +
+        "A query can run and still answer the wrong question.";
     const data = readRows(out.sql);
     showRows(data, out.label);
     writeSQL(out.sql, $("sql"));
@@ -312,13 +334,17 @@ function askSample(question) {
   $("question").scrollTop = 0;
   run();
 }
-for (const [name, q] of samples) {
-  const b = el("button", name);
-  b.title = q;
-  b.disabled = true;
-  b.onclick = () => askSample(q);
-  $("examples").append(b);
+function renderSamples() {
+  $("examples").replaceChildren(el("span", "Try a question"));
+  for (const [name, q] of samples) {
+    const b = el("button", name);
+    b.title = q;
+    b.disabled = !storeDB;
+    b.onclick = () => askSample(q);
+    $("examples").append(b);
+  }
 }
+renderSamples();
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(current);
@@ -333,6 +359,10 @@ $("copy").onclick = async () => {
   }
 };
 function switchView(bench) {
+  document.documentElement.classList.remove("blind");
+  if (location.hash === "#questions" || location.hash === "#evaluation")
+    history.replaceState(null, "", bench ? "#evaluation" : "#lab");
+  $("volunteers").hidden = true;
   $("lab").hidden = bench;
   $("bench").hidden = !bench;
   $("benchTab").setAttribute("aria-pressed", String(bench));
@@ -347,16 +377,17 @@ function outcome(m) {
 }
 function summary() {
   const d = studies[$("study").value],
-    g = d.summary.v3;
+    g = d.summary.v4;
   $("intro").textContent =
     d.study === "challenge"
-      ? "60 AI-written questions created after v3 was frozen. A question counts only when the full answer matches on both versions of the store."
+      ? "These 60 AI-written questions were new to v3. We used them during v4 development, so they measure progress on known questions."
       : "This earlier set helped identify failures during development. It measures progress on known tasks.";
   const bars = $("bars");
   bars.replaceChildren();
   for (const [k, title] of [
     ["guided", "V2 guided"],
     ["v3", "V3 hybrid"],
+    ["v4", "V4 compiler"],
   ]) {
     const n = d.summary[k].both,
       bar = el("div", "", "barline"),
@@ -369,7 +400,7 @@ function summary() {
     bars.append(bar);
   }
   $("breakdown").textContent =
-    "V3 matched " +
+    "V4 matched " +
     g.both +
     " of " +
     d.n +
@@ -386,6 +417,7 @@ function summary() {
       el("td", label),
       el("td", v.guided.both + " / " + v.n),
       el("td", v.v3.both + " / " + v.n),
+      el("td", v.v4.both + " / " + v.n),
     );
   }
   listCases();
@@ -452,9 +484,10 @@ function renderCase() {
   $("gold").textContent = c.sql;
   preview("guessPreview", m.preview, m.second_preview, m.count);
   preview("goldPreview", c.expected, c.alternate, c.count);
-  $("load").textContent = "Try with v3 →";
+  $("load").textContent = "Try in v4 demo →";
   $("load").onclick = () => {
     switchView(false);
+    if (activeFile) resetStore();
     askSample(c.question);
   };
 }
@@ -493,12 +526,325 @@ for (let i = 0; i < 40; i++) {
   path.setAttribute("fill", "none");
   $("art").append(path);
 }
+function downloadLocal(name, text, type) {
+  const a = el("a");
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2500);
+}
+$("sample").onclick = () =>
+  downloadLocal(
+    "AskSQL-example.csv",
+    [
+      "Order Date,Region,Product,Units,Sales",
+      "2025-01-05,East,Planter,3,90",
+      "2025-01-09,West,Bench,2,260",
+      "2025-02-14,West,Planter,4,120",
+      "2025-02-26,East,Bench,1,130",
+      "2025-03-01,South,Planter,5,150",
+      "2025-03-19,East,Planter,2,60",
+    ].join("\r\n"),
+    "text/csv;charset=utf-8",
+  );
+const demoIntro = $("guide").textContent,
+  demoSource = $("sourceName").textContent;
+const tick = (c) => String.fromCharCode(96) + c.name + String.fromCharCode(96);
+function updateFields() {
+  const op = $("op").value,
+    prior = $("field").value;
+  const choices = activeFile.columns.filter(
+    (c) =>
+      op.startsWith("count") ||
+      c.kind === "number" ||
+      (["minimum", "maximum"].includes(op) && c.kind === "date"),
+  );
+  $("field").replaceChildren(...choices.map((c) => new Option(c.name, c.i)));
+  if (choices.some((c) => String(c.i) === prior)) $("field").value = prior;
+  $("field").disabled = op === "rows";
+  if (op === "rows") $("field").replaceChildren(new Option("All rows", ""));
+}
+$("op").onchange = updateFields;
+$("buildQuery").onclick = () => {
+  const cols = activeFile.columns,
+    op = $("op").value;
+  const question =
+    (op === "rows" ? "Count rows" : op + " " + tick(cols[$("field").value])) +
+    ($("group").value ? " by " + tick(cols[$("group").value]) : "");
+  askSample(question);
+};
+function fileControls(table) {
+  const { columns, rows } = table;
+  const nums = columns.filter((c) => c.kind === "number");
+  const metric =
+    nums.find((c) => /sales|amount|revenue|total/i.test(c.name)) || nums[0];
+  const dim = columns
+    .filter((c) => c.kind === "text")
+    .sort(
+      (a, b) => (a.values.length || Infinity) - (b.values.length || Infinity),
+    )[0];
+  const date = columns.find((c) => c.kind === "date");
+  const options = [
+    ["Preview", "Show first 10 rows"],
+    ["Row count", "Count rows"],
+  ];
+  if (metric)
+    options.push(
+      ["Total", "Sum " + tick(metric)],
+      ["Average", "Average " + tick(metric)],
+    );
+  if (dim) options.push(["Distinct values", "Count distinct " + tick(dim)]);
+  if (metric && dim)
+    options.push(["Top groups", "Top 5 " + tick(dim) + " by " + tick(metric)]);
+  if (dim && !metric)
+    options.push(["Group counts", "Count rows by " + tick(dim)]);
+  if (date)
+    options.push([
+      "By month",
+      (metric ? "Sum " + tick(metric) : "Count rows") +
+        " by month of " +
+        tick(date),
+    ]);
+  samples = options;
+  $("sampleQuestion").textContent =
+    "Try typing “" +
+    options.at(-1)[1] +
+    "”. " +
+    (metric
+      ? "Add a filter such as “where " + tick(metric) + " > 0”."
+      : "Use “where " + tick(columns[0]) + " is not blank” to filter.");
+  $("schemaTitle").textContent =
+    "Inspect " + columns.length + " columns · types, blanks and sample values";
+  $("schema").replaceChildren(
+    ...columns.map((c) => {
+      const tr = el("tr");
+      tr.append(
+        ...[
+          c.name,
+          c.kind,
+          c.blank,
+          c.examples.map((x) => x.slice(0, 60)).join(" · "),
+        ].map((x) => el("td", x)),
+      );
+      return tr;
+    }),
+  );
+  $("columns").open = false;
+  for (const opt of $("op").options)
+    opt.disabled =
+      !nums.length &&
+      !opt.value.startsWith("count") &&
+      opt.value !== "rows" &&
+      !(date && ["minimum", "maximum"].includes(opt.value));
+  $("op").value = metric ? "sum" : "rows";
+  updateFields();
+  if (metric) $("field").value = metric.i;
+  $("group").replaceChildren(
+    new Option("No grouping", ""),
+    ...columns.map((c) => new Option(c.name, c.i)),
+  );
+  if (dim && dim.values.length && dim.values.length <= 30)
+    $("group").value = dim.i;
+  $("sourceName").textContent = activeFile.name;
+  $("headline").textContent = "Ask your data.";
+  $("guide").textContent =
+    numeric.format(rows.length) +
+    " rows · " +
+    columns.length +
+    " columns. Use your column names or build a question below.";
+  $("question").placeholder = "Ask about your columns";
+  $("sheet").hidden = activeFile.book.names.length < 2;
+  $("sheet").replaceChildren(
+    ...activeFile.book.names.map((n, i) => new Option(n, i)),
+  );
+  $("sheet").value = activeFile.index;
+  $("fileInfo").hidden = $("remove").hidden = false;
+  $("sample").hidden = true;
+  renderSamples();
+  askSample(samples[0][1]);
+}
+let loadId = 0;
+function clearViews() {
+  current = "";
+  lastTable = null;
+  for (const id of [
+    "results",
+    "sql",
+    "note",
+    "warning",
+    "plan",
+    "tokens",
+    "attention",
+    "wordkey",
+    "origin",
+    "schema",
+    "field",
+    "group",
+    "sheet",
+    "sampleQuestion",
+    "fileError",
+  ])
+    $(id).replaceChildren();
+  $("output").hidden =
+    $("warning").hidden =
+    $("inside").hidden =
+    $("fileError").hidden =
+      true;
+}
+function resetStore() {
+  ++loadId;
+  activeFile?.db.close();
+  activeFile = null;
+  clearViews();
+  $("question").placeholder = "Ask about sales, customers or products";
+  $("headline").textContent = "Ask the store.";
+  $("sourceName").textContent = demoSource;
+  $("guide").textContent = demoIntro;
+  $("fileInfo").hidden = $("remove").hidden = $("sheet").hidden = true;
+  $("sample").hidden = $("open").disabled = false;
+  $("open").textContent = "↑  Open file";
+  samples = demoSamples;
+  renderSamples();
+  askSample(samples[0][1]);
+}
+async function loadLocal(file, index = 0) {
+  const token = ++loadId;
+  $("open").disabled = true;
+  $("open").textContent = "Reading…";
+  $("fileError").hidden = true;
+  try {
+    const name = file ? file.name : activeFile.name;
+    const book = file ? await openTableFile(file) : activeFile.book;
+    let table,
+      notice = "";
+    try {
+      table = describeTable(await book.read(index));
+    } catch (firstError) {
+      if (!file || book.names.length < 2) throw firstError;
+      for (let i = 1; i < book.names.length && token === loadId; i++) {
+        try {
+          table = describeTable(await book.read(i));
+          index = i;
+          break;
+        } catch {
+          continue;
+        }
+      }
+      if (!table) throw firstError;
+      notice =
+        "Opened " +
+        book.names[index] +
+        ". Couldn’t read the first worksheet. " +
+        firstError.message;
+    }
+    if (token !== loadId) return;
+    const db = importTable(SQLlib, table);
+    activeFile?.db.close();
+    activeFile = { db, book, index, name, columns: table.columns };
+    clearViews();
+    fileControls(table);
+    if (notice) {
+      $("fileError").textContent = notice;
+      $("fileError").hidden = false;
+    }
+  } catch (e) {
+    if (token !== loadId) return;
+    if (activeFile) $("sheet").value = activeFile.index;
+    $("fileError").textContent =
+      "Couldn’t load the file. " +
+      e.message +
+      " Still using " +
+      (activeFile?.name || "the demo store") +
+      ".";
+    $("fileError").hidden = false;
+  } finally {
+    if (token === loadId) {
+      $("open").disabled = false;
+      $("open").textContent = activeFile ? "↑  Replace file" : "↑  Open file";
+    }
+  }
+}
+$("open").onclick = () => $("file").click();
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  $("file").value = "";
+  if (file) loadLocal(file);
+};
+$("sheet").onchange = () => loadLocal(null, Number($("sheet").value));
+$("remove").onclick = resetStore;
+for (const name of ["dragover", "dragleave", "drop"])
+  window.addEventListener(name, (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    document.body.classList.toggle("dragging", name === "dragover");
+    if (name === "drop" && storeDB && !$("lab").hidden) {
+      if (event.dataTransfer.files.length === 1)
+        loadLocal(event.dataTransfer.files[0]);
+      else {
+        $("fileError").textContent = "Drop one file at a time.";
+        $("fileError").hidden = false;
+      }
+    }
+  });
+for (let i = 1; i <= 3; i++) {
+  const set = el("fieldset");
+  set.append(el("legend", "Question " + i, "kicker"));
+  for (const [field, title] of [
+    ["question", "What do you want to know?"],
+    ["intent", "What should the answer include?"],
+  ]) {
+    const label = el("label", title),
+      area = el("textarea");
+    area.required = true;
+    area.rows = 2;
+    area.maxLength = 480;
+    area.id = field + i;
+    area.autocomplete = "off";
+    label.append(area);
+    set.append(label);
+  }
+  $("entries").append(set);
+}
+$("survey").onsubmit = (e) => {
+  e.preventDefault();
+  const questions = [1, 2, 3].map((i) => ({
+    question: $("question" + i).value.trim(),
+    intent: $("intent" + i).value.trim(),
+  }));
+  if (questions.some((q) => !q.question || !q.intent)) {
+    $("saved").textContent = "Fill in all three questions and their meanings.";
+    return;
+  }
+  downloadLocal(
+    "AskSQL-questions.json",
+    JSON.stringify({ version: 1, questions }, null, 2),
+    "application/json",
+  );
+  $("saved").textContent =
+    "Your download is ready. Please share the JSON file privately with the person who invited you.";
+};
+function hashView() {
+  if (location.hash !== "#questions") {
+    switchView(location.hash === "#evaluation");
+    return;
+  }
+  $("volunteers").hidden = false;
+  $("lab").hidden = $("bench").hidden = true;
+  for (const id of ["labTab", "benchTab"])
+    $(id).setAttribute("aria-pressed", "false");
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", hashView);
+hashView();
+
 initSqlJs({ wasmBinary: bytes($("wasm").textContent) })
   .then((SQL) => {
+    SQLlib = SQL;
     storeDB = new SQL.Database(bytes($("db").textContent));
     storeDB.run("PRAGMA query_only=ON");
     $("status").textContent = "Running locally";
-    $("ask").disabled = false;
+    $("ask").disabled = $("open").disabled = false;
     for (const b of $("examples").querySelectorAll("button"))
       b.disabled = false;
     resizeInput();

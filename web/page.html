@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>AskSQL · Retail query lab</title>
+<title>AskSQL · Ask questions about your data</title>
+<script>if(location.hash==="#questions")document.documentElement.classList.add("blind")</script>
 <style>
 :root{--bg:#f5f6f1;--ink:#12322f;--muted:#546d68;--line:#d9e1d9;--brand:#006951;--hero:#0b3632;--lime:#c2f591;--warn:#893c17;--code:#112e30;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}
@@ -139,12 +140,48 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 #splits td:first-child{white-space:normal}
 #origin{white-space:normal}
 @media(max-width:600px){.databar{column-gap:10px;font-size:13px}.databar strong{font-size:12px}.card .row{gap:8px}#splits td{font-size:13px}}
+.blind #lab,.blind #bench{display:none}
+#entries{display:grid;gap:24px}
+#source{flex-wrap:wrap;gap:10px;margin-bottom:14px}
+#source .kicker{margin:0;letter-spacing:.09em;overflow-wrap:anywhere}
+#source button{padding:7px 13px;border:1px solid #7ca396;border-radius:8px;font-size:14px;color:#f9fff9;background:#154740}
+#source button:hover,#source #open{background:#f5fff0;color:#124c3f;border-color:#f5fff0}
+#source #open:hover{background:#dcfdbb}
+#source #sample{border:0;text-decoration:underline;text-underline-offset:3px;padding:6px 0;background:transparent;color:#def2e4;font-weight:500}
+#source .hint{font-size:13px;color:#d1e8df}
+#source select{max-width:100%;color:var(--ink)}
+#fileError{padding:9px 14px;color:#ffe5c8;background:#482613;border-radius:8px;overflow-wrap:anywhere;margin-bottom:12px}
+#fileInfo{margin-bottom:18px}
+#fileInfo select{max-width:100%;width:100%}
+#builder{display:grid;grid-template-columns:1fr 1.25fr 1.25fr auto;align-items:end;gap:13px}
+#builder label{min-width:0;color:var(--muted);font-size:13px;font-weight:600}
+#builder select{margin-top:6px;color:var(--ink);font-weight:400}
+#builder button{height:42px;justify-content:center}
+#columns{margin-top:16px}
+#columns summary{font-size:14px;padding:4px 0;color:var(--brand)}
+#columns .viewer{max-height:250px}
+#columns table{width:100%}
+#columns td{white-space:normal;overflow-wrap:anywhere}
+.dragging .hero{outline:4px dashed var(--lime);outline-offset:-10px}
+#results .big,.databar span,#guide,#note,.tag,#sampleQuestion{overflow-wrap:anywhere}
+#control{margin-top:18px}
+#control table{width:100%;margin:12px 0}
+#control td:first-child{white-space:normal}
+#control a,#volunteers a{color:var(--brand);font-weight:600}
+#survey{display:grid;gap:18px;padding:24px;margin-bottom:16px}
+#survey label{display:block;font-weight:600}
+#survey textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;width:100%;margin-top:6px;padding:10px;resize:vertical;color:var(--ink)}
+#survey .action{width:fit-content}
+#survey fieldset{margin:0;border:0;padding:0;min-width:0;display:grid;gap:8px}
+#survey legend{margin-bottom:6px}
+#volunteers{max-width:780px}
+@media(max-width:700px){#builder{grid-template-columns:repeat(2,minmax(0,1fr))}#source .kicker{flex-basis:100%}#source .hint{font-size:12px}#source{gap:8px}#fileInfo{padding:16px}#control td{font-size:13px}}
 </style>
 </head>
 <body>
 <header class="top">
 <nav class="wrap" aria-label="Main">
-<div class="brand"><svg aria-hidden="true" width="29" height="30" viewBox="0 0 32 32" fill="none" stroke="#c2f591" stroke-linejoin="round" stroke-width="2.2"><path d="M2 8 16 2 30 8 16 14Z" fill="#c2f591"/><path d="M2 13V17L16 23 30 17V13M2 21V24L16 30 30 24V21"/></svg>AskSQL <span class="ver">v3</span></div>
+<div class="brand"><svg aria-hidden="true" width="29" height="30" viewBox="0 0 32 32" fill="none" stroke="#c2f591" stroke-linejoin="round" stroke-width="2.2"><path d="M2 8 16 2 30 8 16 14Z" fill="#c2f591"/><path d="M2 13V17L16 23 30 17V13M2 21V24L16 30 30 24V21"/></svg>AskSQL <span class="ver">v4</span></div>
 <div class="tabs"><button id="labTab" aria-controls="lab" aria-pressed="true">Query lab</button><button id="benchTab" aria-controls="bench" aria-pressed="false">Evaluation</button></div>
 <span class="status"><i class="dot"></i><span id="status">Loading locally</span></span>
 </nav>
@@ -154,19 +191,40 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <div class="hero">
 <svg aria-hidden="true" id="art" viewBox="0 0 660 300" preserveAspectRatio="none"></svg>
 <div class="wrap">
-<div class="kicker">Fictional retail store &nbsp; / &nbsp; 2022–2025</div>
-<h1>Ask the store.</h1>
-<p>Explore 20,000 orders, 2,000 customers and 300 products in plain English.</p>
+<div class="row" id="source">
+<span class="kicker" id="sourceName">Demo store &nbsp; / &nbsp; 2022–2025</span>
+<input type="file" id="file" aria-label="Choose a data file" accept=".csv,.tsv,.xlsx" hidden>
+<button id="open" disabled>↑ &nbsp;Open file</button>
+<select id="sheet" aria-label="Worksheet" hidden></select>
+<button id="remove" hidden>Remove file</button>
+<span class="hint">CSV, TSV or XLSX · stays in this tab</span>
+<button id="sample">Get sample CSV</button>
+</div>
+<div id="fileError" role="alert" hidden></div>
+<h1 id="headline">Ask the store.</h1>
+<p id="guide">Explore 20,000 fictional orders or open your own spreadsheet. AskSQL turns supported questions into SQL using rules.</p>
 <form id="form">
 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="#52756b" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<textarea rows="1" aria-label="Your retail question" id="question" maxlength="480" autocomplete="off" required spellcheck="false" placeholder="Ask about sales, customers or products">What were the top 5 dates for Garden revenue in 2024?</textarea>
+<textarea rows="1" aria-label="Your question" id="question" maxlength="480" autocomplete="off" required spellcheck="false" placeholder="Ask about sales, customers or products">What were the top 5 dates for Garden revenue in 2024?</textarea>
 <button class="action" id="ask" disabled>Run query <svg aria-hidden="true" viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 9H16 M9 2 16 9 9 16"/></svg></button>
 </form>
 <div class="examples" id="examples"><span>Try a question</span></div>
 </div>
 </div>
 <section class="wrap" aria-label="Query output">
-<noscript>Open the downloaded file in a browser with JavaScript enabled to use the model.</noscript>
+<noscript>Open the downloaded file in a browser with JavaScript enabled to run queries.</noscript>
+<div class="card" id="fileInfo" hidden>
+<div id="builder">
+<label>Calculation<select id="op"><option value="sum">Sum</option><option value="average">Average</option><option value="minimum">Minimum</option><option value="maximum">Maximum</option><option value="count distinct">Count distinct</option><option value="count">Count nonblank</option><option value="rows">Count rows</option></select></label>
+<label>Column<select id="field"></select></label>
+<label>Group by<select id="group"></select></label>
+<button id="buildQuery" class="action">Run calculation</button>
+</div>
+<details id="columns"><summary id="schemaTitle">Column details</summary>
+<div class="viewer"><table><thead><tr><th>Column</th><th>Type</th><th>Empty</th><th>Examples</th></tr></thead><tbody id="schema"></tbody></table></div>
+<p class="mini" id="sampleQuestion"></p>
+<p class="mini">Blank cells become NULL. Dates use YYYY-MM-DD. Numeric summaries skip blanks. Check identifiers and mixed data before relying on a calculation.</p></details>
+</div>
 <div id="warning" class="card" role="alert" hidden></div>
 <div class="pair" id="output">
 <article class="card" id="answer" aria-live="polite">
@@ -180,7 +238,7 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 </article>
 </div>
 <details class="panel" id="inside" hidden>
-<summary>How the query was built <span class="mini" id="origin">Model decisions, filters and attention</span></summary>
+<summary>How the query was built <span class="mini" id="origin">Rules, filters and optional model proposals</span></summary>
 <div class="body">
 <p id="plan"></p><div id="tokens" class="row"></div>
 <div id="neural"><p class="mini">The model reads the words and placeholders below. At the end of the question, each head distributes 100% of its attention across the sequence. Darker green indicates a larger share. Attention alone cannot establish why the model chose a query.</p>
@@ -189,11 +247,15 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 </div></details>
 <details class="panel" id="about"><summary>What can I ask? <span class="mini">Data, supported questions and limits</span></summary>
 <div class="body">
+<h3>Use your own data</h3>
+<p>Open or drop a UTF-8 CSV, TSV or Excel .xlsx file with a single header row. Pick one sheet at a time. Use unique column names and plain values. Export formulas as values first. Limits are 12 MB, 100,000 data rows, 100 columns and one million cells.</p>
+<p>Use your column names in place of Sales and Region. Try “Average Sales by Region”, “Top 3 Region by Sales”, “Count distinct Product” or “Sum Sales where Region = East and Sales &gt; 100”. Use backticks around tricky column names. For dates try “Sales by month of Order Date”. Joins, forecasts and open-ended explanations are outside this file grammar.</p>
+<p>Files are read into a temporary in-memory SQLite database. Remove the file or close the tab to clear it. CSV exports contain only the displayed rows. Any files you download remain on your device.</p>
 <h3>One synthetic store, four tables</h3>
 <p>Try asking about a price, receipt, customer, sales period or product ranking. Use a calendar date between 2022 and 2025 or an order number from 1 through 20,000. Completed orders count toward sales. Prices in the database use cents.</p>
 <div class="viewer"><table><thead><tr><th>Table</th><th>Rows</th><th>Fields</th></tr></thead>
 <tbody><tr><td>customers</td><td>2,000</td><td>customer_id, name, city, state</td></tr><tr><td>products</td><td>300</td><td>product_id, name, category, price_cents</td></tr><tr><td>orders</td><td>20,000</td><td>order_id, customer_id, ordered_on, status</td></tr><tr><td>order_items</td><td>59,702</td><td>order_id, product_id, quantity, unit_price_cents</td></tr></tbody></table></div>
-<p>For grouped sales questions, a transformer predicts the measure, grouping and sort order. Rules check the filters and assemble the SQL. The earlier model handles other requests from a library of 69 query patterns. Simple lookups can select fields directly. Expand the query explanation to see the path taken.</p>
+<p>AskSQL is a rule-based SQL compiler. Two experimental transformers are available for the demo store. The older one can select a pattern. Rules usually override or duplicate the newer model’s proposal. Open Evaluation to see what happened when we replaced its predictions. File questions use column names and rules alone.</p>
 <p>Try “Which 5 cities sold the most units in 2024?” or “How much did Emma O’Neil spend in 2023?” The store tracks sales and order status. Profit, inventory and complex comparisons are outside its scope. A recognized name can also be mistaken for a filter.</p>
 <p class="mini">The trained weights, database and SQL engine are embedded here. Questions stay in this browser. Only the first 100 result rows are displayed.</p>
 </div></details>
@@ -203,7 +265,7 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <div class="hero benchHero">
 <div class="wrap">
 <div class="row between break"><div class="kicker">Evaluation &nbsp; / &nbsp; Two store instances</div>
-<select id="study" aria-label="Question set"><option value="challenge">60 new questions</option><option value="fresh">100 earlier questions · set B</option><option value="previous">100 earlier questions · set A</option></select></div>
+<select id="study" aria-label="Question set"><option value="challenge">60 questions · challenge</option><option value="fresh">100 earlier questions · set B</option><option value="previous">100 earlier questions · set A</option></select></div>
 <h1>How often was it right?</h1>
 <p id="intro"></p>
 </div></div>
@@ -212,14 +274,20 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <div><h2>Matches on both stores</h2><div id="bars"></div></div>
 <div><p id="breakdown"></p><p class="mini" style="margin-top:8px">A second database changes locations, prices and transactions. Matching both reduces lucky answers. Unanswered questions and broken SQL count as misses.</p></div>
 </div>
+<div class="card" id="control">
+<h2>Did the v3 transformer improve the answers?</h2>
+<div class="viewer"><table><thead><tr><th>V3 output</th><th>Set A</th><th>Set B</th><th>Challenge</th></tr></thead><tbody>__CONTROL_ROWS__</tbody></table></div>
+<p>Replacing the three predictions changed just one SQL query out of 260. Both replacements fixed that answer. These tests show no measurable benefit from the new transformer. The older fallback stayed in place.</p>
+<p class="mini" style="margin-top:10px">All 260 questions were AI-written. V4 was developed using these cases. These scores cover the demo store only. No independent human results yet. <a href="#questions">Contribute questions →</a></p>
+</div>
 <div class="card" id="splits">
 <div class="row between break"><h2>By question type</h2><span class="mini">Correct on both databases</span></div>
-<div class="viewer"><table><thead><tr><th>Question type</th><th>V2</th><th>V3</th></tr></thead><tbody id="splitRows"></tbody></table></div>
+<div class="viewer"><table><thead><tr><th>Question type</th><th>V2</th><th>V3</th><th>V4</th></tr></thead><tbody id="splitRows"></tbody></table></div>
 </div>
 <div class="card" id="review">
 <div class="row between break"><h2>Inspect a prediction</h2><span id="position" class="mini"></span></div>
 <div class="filters">
-<select id="method" aria-label="Model version"><option value="v3">V3 hybrid</option><option value="guided">V2 guided</option></select>
+<select id="method" aria-label="Version"><option value="v4">V4 compiler</option><option value="v3">V3 hybrid</option><option value="guided">V2 guided</option></select>
 <select id="filter" aria-label="Outcome"><option value="all">All outcomes</option><option value="both">Matched both</option><option value="wrong">Wrong rows</option><option value="skip">No query</option><option value="invalid">SQL error</option></select>
 <select id="case" aria-label="Question"></select>
 <button id="prev" class="small" aria-label="Previous case">←</button><button id="next" class="small" aria-label="Next case">→</button>
@@ -235,9 +303,9 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 </div>
 </div>
 <details class="panel"><summary>How the comparison works</summary><div class="body">
-<p>The new 60-question test was written by AI after freezing v3. The author knew the design. The other two sets had already informed development. Independent human evaluation is still open.</p>
+<p>The 60-question test was written by AI after freezing v3. The author knew the design. The other two sets had already informed development. Independent human evaluation is still open.</p>
 <p>V2 selects a SQL pattern and fills in typed values. V3 combines a new transformer, a rule-based SQL builder, direct field selection and the v2 model. The score measures the full application. The new network saw no labeled examples of six pairs of measures and groups. Language rules and earlier models can still contain clues about those concepts.</p>
-<p>Both models use the same questions. The second store has different locations, prices and transactions. A match requires all row values, column counts, duplicates and any requested ordering to agree. When store A differs, the prediction has already failed. Matching both stores still cannot prove two queries are equivalent.</p></div></details>
+<p>All versions use the same questions. The second store has different locations, prices and transactions. A match requires all row values, column counts, duplicates and any requested ordering to agree. When store A differs, the prediction has already failed. Matching both stores still cannot prove two queries are equivalent.</p></div></details>
 <details class="panel" id="regression"><summary>Original generated questions <span class="mini">12,576 checks on previously known templates</span></summary>
 <div class="body"><p>These older tests use one database. V3 was designed around their known failures. The templates repeat with different values, so the results measure regression coverage.</p>
 <div class="viewer"><table><thead><tr><th>Old split</th><th>Questions</th><th>V2</th><th>V3</th></tr></thead><tbody>__PREVIOUS_SPLITS__</tbody></table></div>
@@ -245,9 +313,16 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 </div></details>
 </section>
 </div>
+<section id="volunteers" class="wrap" hidden>
+<h1>What would you ask?</h1>
+<p style="margin:17px 0">Imagine you manage a fictional store. Its records cover 2022–2025. You have customers with cities and states, products with categories and prices, orders with dates and status, and line items with quantities and prices paid.</p>
+<p>Write three questions in your own words before trying the demo. Say what you would want each answer to show. Use fictional details only and leave out names or contact information. Your answers stay in this tab until you download them.</p>
+<form id="survey"><div id="entries"></div><button class="action">Download my questions ↓</button><p class="mini" id="saved" role="status">Send the downloaded JSON file to the person who invited you. This page does not submit anything.</p></form>
+<a href="#lab">Return to the query lab</a>
+</section>
 </main>
 <div class="wrap"><footer>
-<div class="row between break"><span>AskSQL &nbsp; · &nbsp; Two locally trained transformers &nbsp; · &nbsp; SQLite</span><span>Offline edition &nbsp; / &nbsp; v3.0</span></div>
+<div class="row between break"><span>AskSQL &nbsp; · &nbsp; Rule-based SQL compiler &nbsp; · &nbsp; SQLite</span><span>Offline edition &nbsp; / &nbsp; v4.0</span></div>
 <details><summary>sql.js 1.13.0 license and authors</summary><pre>__LICENSE__</pre></details>
 </footer></div>
 <script type="application/json" id="spec">__SPEC__</script>
