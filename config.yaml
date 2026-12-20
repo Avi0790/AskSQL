@@ -1,0 +1,93 @@
+# AskSQL uses a fixed calendar. All dates refer to the order date.
+seed: 2026
+customers: 2000
+products: 300
+orders: 20000
+pairs: 50000
+first_year: 2022
+last_year: 2025
+inactive_fraction: 0.05
+status_weights:
+  completed: 85
+  pending: 7
+  cancelled: 8
+# Retail volume is higher during the holiday season.
+month_weights: [9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 14, 16]
+max_lines: 5
+max_quantity: 4
+# Sample uniformly from this list of percentages of the catalog price.
+checkout_percentages: [100, 100, 100, 90, 80]
+# A small March promotion makes the three public ranking questions distinct.
+promotion:
+  month: 2025-03
+  bulk_units: 50
+  repeat_orders: 24
+  different_buyers: 17
+# Question sampling ranges, all endpoints inclusive.
+questions:
+  top_n: [2, 10]
+  repeat_minimum: [2, 5]
+  basket_dollars: [10, 800]
+  basket_step: 5
+  # Regional rankings need time for repeat purchases to occur.
+  ranking_min_months: 12
+
+# Milestone 2. Hold back whole SQL families before choosing any phrasing.
+# The remaining families each contribute distinct English patterns to both sets.
+splits:
+  structure_families:
+    - order_details
+    - state_repeat_buyers
+    - monthly_category_state
+    - top_category_dates
+  validation_wordings: 1
+  test_wordings: 1
+  human_target: 100
+
+# Milestone 3. The total includes 4 control IDs and 256 individual bytes.
+tokenizer:
+  vocab_size: 1024
+  min_frequency: 2
+
+# Milestone 4. Vocabulary size comes from the trained tokenizer.
+model:
+  context_length: 256
+  width: 256
+  heads: 8
+  layers: 6
+  mlp_width: 1024
+  dropout: 0.1
+
+training:
+  device: auto
+  threads: 8
+  epochs: 1
+  batch_size: 16
+  peak_lr: 0.001
+  warmup_steps: 80
+  min_lr_ratio: 0.1
+  weight_decay: 0.01
+  clip_norm: 1.0
+  validation_interval: 160
+  validation_examples: 256
+  overfit_steps: 160
+  overfit_lr: 0.01
+
+experiment:
+  threads: 1
+  seeds: [2026, 2027, 2028]
+  train_examples: 1024
+  validation_examples: 256
+  alternative_dropout: 0.0
+
+benchmark:
+  gpt2_examples: 512
+  gpt2_epochs: 2
+  gpt2_lr: 0.00015
+  gpt2_batch: 4
+  sample_per_split: 96
+  generation_batch: 96
+  gpt2_generation_batch: 32
+  max_new_tokens: 160
+  row_limit: 100
+  timeout_ms: 1000

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.db binary
+*.gz binary
+*.wasm binary
+index.html -diff linguist-generated=true
+web/vendor/* linguist-vendored=true
+models/*.json linguist-generated=true
+reports/*.json linguist-generated=true

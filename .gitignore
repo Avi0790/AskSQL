@@ -1,0 +1,16 @@
+.venv/
+.env
+.env.*
+*.py[cod]
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+experiment/
+.DS_Store
+*.db-journal
+*.db-shm
+*.db-wal
+*.log
+*.zip
