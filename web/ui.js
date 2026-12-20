@@ -4,6 +4,11 @@ const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const spec = JSON.parse($("spec").textContent),
   composer = JSON.parse($("composer").textContent);
 const predict = createRetail(spec, composer);
+const intentModel = JSON.parse($("intent").textContent);
+const withModel = createSheetPlanner(intentModel);
+const noModel = createSheetPlanner(intentModel, () => ({
+  probs: intentModel.labels[0].map((label) => Number(label === "clarify")),
+}));
 let SQLlib,
   activeFile = null;
 const own = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
@@ -180,6 +185,7 @@ function showRows({ rows, cols, more }, label) {
 }
 function explain(out) {
   const route = {
+    learned: "V5 spreadsheet transformer",
     file: "Local file · rules",
     rules: "Retail rules",
     composed: "Rules + experimental proposal",
@@ -199,6 +205,19 @@ function explain(out) {
         : "The experimental v3 transformer proposed " +
           out.axes.join(" · ") +
           ".");
+  if (out.decision) {
+    const d = out.decision;
+    note +=
+      " The model gave " +
+      d.operation +
+      " a score of " +
+      d.score.toFixed(3) +
+      " and the runner-up " +
+      d.runnerUp +
+      " a score of " +
+      d.second.toFixed(3) +
+      ". These are model scores, not measured accuracy. The top score must reach 0.82 and lead by at least 0.35. Rules can reject a prediction. They cannot replace the model’s choice on this path.";
+  }
   if (out.plan) {
     const p = out.plan;
     note +=
@@ -261,7 +280,15 @@ function explain(out) {
     new Set(
       out.words.filter(
         (w) =>
-          !own((out.route === "guided" ? spec : composer).vocab, "en:" + w),
+          !own(
+            (out.route === "guided"
+              ? spec
+              : out.route === "learned"
+                ? intentModel
+                : composer
+            ).vocab,
+            "en:" + w,
+          ),
       ),
     ),
   );
@@ -283,7 +310,14 @@ function run() {
     button.classList.toggle("current", samples[i][1] === q);
   current = "";
   try {
-    const out = activeFile ? filePlan(q, activeFile.columns) : predict(q);
+    let out;
+    $("follow").hidden = true;
+    if (activeFile) {
+      const follow = expandFollowup(q, activeFile.columns, activeFile.previous);
+      const plan = $("modelOn").checked ? withModel : noModel;
+      out = plan(follow || q, activeFile.columns);
+      out.follow = Boolean(follow);
+    } else out = predict(q);
     $("note").textContent =
       out.details ||
       "Check the measure and filters in the SQL. " +
@@ -292,6 +326,21 @@ function run() {
           : "") +
         "A query can run and still answer the wrong question.";
     const data = readRows(out.sql);
+    if (activeFile) {
+      const tracked = !["preview", "ranked rows"].includes(out.label);
+      if (tracked && activeFile.previous !== out.canonical) {
+        activeFile.before = activeFile.previous;
+        activeFile.previous = out.canonical;
+      }
+      $("methodBadge").className = "tag" + (out.decision ? " learned" : "");
+      $("methodBadge").textContent = out.decision
+        ? "Transformer · " + out.decision.operation
+        : out.follow
+          ? "Follow-up"
+          : "Direct instruction";
+      $("resolved").textContent = out.canonical;
+      setFollowups(out);
+    }
     showRows(data, out.label);
     writeSQL(out.sql, $("sql"));
     explain(out);
@@ -302,6 +351,35 @@ function run() {
       el("h2", "No result for this question"),
       el("p", e.message),
     );
+    if (activeFile) {
+      $("methodBadge").textContent = "No query run";
+      $("methodBadge").className = "tag";
+      $("resolved").textContent = activeFile.previous
+        ? "Last successful calculation · " + activeFile.previous
+        : "";
+      $("warning").querySelector("h2").textContent =
+        "Let’s clarify that question";
+      if (!$("modelOn").checked)
+        $("warning").append(
+          el(
+            "p",
+            "The spreadsheet model is off. Enable it for conversational wording or use a direct instruction.",
+            "mini",
+          ),
+        );
+      if (e.proposal && $("modelOn").checked)
+        $("warning").append(
+          el(
+            "p",
+            e.proposal.operation === "clarify"
+              ? "The model requested clarification."
+              : "The model’s suggested calculation did not pass the checks.",
+            "mini",
+          ),
+        );
+      for (const choice of e.choices || [])
+        $("warning").append(questionBtn(choice));
+    }
     $("warning").hidden = false;
   }
 }
@@ -323,6 +401,15 @@ $("question").onkeydown = (e) => {
   }
 };
 $("question").oninput = () => {
+  lastTable = null;
+  current = "";
+  if (activeFile) {
+    $("methodBadge").className = "tag";
+    $("methodBadge").textContent = "Editing";
+    $("resolved").textContent = activeFile.previous
+      ? "Previous · " + activeFile.previous
+      : "";
+  }
   resizeInput();
   $("output").hidden = $("inside").hidden = $("warning").hidden = true;
   for (const b of $("examples").querySelectorAll("button"))
@@ -360,7 +447,7 @@ $("copy").onclick = async () => {
 };
 function switchView(bench) {
   document.documentElement.classList.remove("blind");
-  if (location.hash === "#questions" || location.hash === "#evaluation")
+  if (["#questions", "#sheet-questions", "#evaluation"].includes(location.hash))
     history.replaceState(null, "", bench ? "#evaluation" : "#lab");
   $("volunteers").hidden = true;
   $("lab").hidden = bench;
@@ -376,6 +463,17 @@ function outcome(m) {
   return m.both ? "both" : !m.sql ? "skip" : !m.valid ? "invalid" : "wrong";
 }
 function summary() {
+  const isFile = $("study").value === "files";
+  $("fileBench").hidden = !isFile;
+  $("retailBench").hidden = isFile;
+  $("evalLabel").textContent = isFile
+    ? "Evaluation / File questions"
+    : "Evaluation / Two stores";
+  if (isFile) {
+    $("intro").textContent =
+      "60 spreadsheet questions across customer support, freight and marketing. We test what the trained model changes and how it compares with simpler alternatives.";
+    return;
+  }
   const d = studies[$("study").value],
     g = d.summary.v4;
   $("intro").textContent =
@@ -484,7 +582,7 @@ function renderCase() {
   $("gold").textContent = c.sql;
   preview("guessPreview", m.preview, m.second_preview, m.count);
   preview("goldPreview", c.expected, c.alternate, c.count);
-  $("load").textContent = "Try in v4 demo →";
+  $("load").textContent = "Try in store →";
   $("load").onclick = () => {
     switchView(false);
     if (activeFile) resetStore();
@@ -534,20 +632,9 @@ function downloadLocal(name, text, type) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2500);
 }
+const exampleCsv = exampleSheet();
 $("sample").onclick = () =>
-  downloadLocal(
-    "AskSQL-example.csv",
-    [
-      "Order Date,Region,Product,Units,Sales",
-      "2025-01-05,East,Planter,3,90",
-      "2025-01-09,West,Bench,2,260",
-      "2025-02-14,West,Planter,4,120",
-      "2025-02-26,East,Bench,1,130",
-      "2025-03-01,South,Planter,5,150",
-      "2025-03-19,East,Planter,2,60",
-    ].join("\r\n"),
-    "text/csv;charset=utf-8",
-  );
+  downloadLocal("AskSQL-example.csv", exampleCsv, "text/csv;charset=utf-8");
 const demoIntro = $("guide").textContent,
   demoSource = $("sourceName").textContent;
 const tick = (c) => String.fromCharCode(96) + c.name + String.fromCharCode(96);
@@ -574,16 +661,18 @@ $("buildQuery").onclick = () => {
     ($("group").value ? " by " + tick(cols[$("group").value]) : "");
   askSample(question);
 };
-function fileControls(table) {
+function fileControls(table, instant = false) {
   const { columns, rows } = table;
   const nums = columns.filter((c) => c.kind === "number");
   const metric =
     nums.find((c) => /sales|amount|revenue|total/i.test(c.name)) || nums[0];
-  const dim = columns
-    .filter((c) => c.kind === "text")
-    .sort(
-      (a, b) => (a.values.length || Infinity) - (b.values.length || Infinity),
-    )[0];
+  const dim =
+    (instant && columns.find((c) => c.name === "Region")) ||
+    columns
+      .filter((c) => c.kind === "text")
+      .sort(
+        (a, b) => (a.values.length || Infinity) - (b.values.length || Infinity),
+      )[0];
   const date = columns.find((c) => c.kind === "date");
   const options = [
     ["Preview", "Show first 10 rows"],
@@ -606,6 +695,16 @@ function fileControls(table) {
         " by month of " +
         tick(date),
     ]);
+  if (metric && dim) {
+    const ask =
+      "Which " + tick(dim) + " brought in the most " + tick(metric) + "?";
+    options.push(["Ask the model", ask]);
+  } else if (metric)
+    options.push([
+      "Ask the model",
+      "What does " + tick(metric) + " add up to?",
+    ]);
+  else options.push(["Ask the model", "How many records do I have?"]);
   samples = options;
   $("sampleQuestion").textContent =
     "Try typing “" +
@@ -660,12 +759,33 @@ function fileControls(table) {
   );
   $("sheet").value = activeFile.index;
   $("fileInfo").hidden = $("remove").hidden = false;
-  $("sample").hidden = true;
+  $("sample").hidden = $("instant").hidden = true;
+  $("modelOn").checked = true;
+  prepareOverview(table, metric, dim, date);
   renderSamples();
-  askSample(samples[0][1]);
+  askSample(
+    instant ? "Which Region brought in the most Sales?" : samples[0][1],
+  );
 }
 let loadId = 0;
 function clearViews() {
+  $("overview").hidden = $("contextBar").hidden = $("follow").hidden = true;
+  $("chartQuery").onclick = null;
+  $("chartQuery").title = "";
+  for (const id of [
+    "measurePick",
+    "breakPick",
+    "kpis",
+    "overviewChart",
+    "overviewTitle",
+    "chartTitle",
+    "finding",
+    "follow",
+    "resolved",
+    "methodBadge",
+    "schemaTitle",
+  ])
+    $(id).replaceChildren();
   current = "";
   lastTable = null;
   for (const id of [
@@ -702,15 +822,16 @@ function resetStore() {
   $("sourceName").textContent = demoSource;
   $("guide").textContent = demoIntro;
   $("fileInfo").hidden = $("remove").hidden = $("sheet").hidden = true;
-  $("sample").hidden = $("open").disabled = false;
+  $("sample").hidden = $("instant").hidden = $("open").disabled = false;
+  if (location.hash === "#sample") history.replaceState(null, "", "#lab");
   $("open").textContent = "↑  Open file";
   samples = demoSamples;
   renderSamples();
   askSample(samples[0][1]);
 }
-async function loadLocal(file, index = 0) {
+async function loadLocal(file, index = 0, instant = false) {
   const token = ++loadId;
-  $("open").disabled = true;
+  $("instant").disabled = $("open").disabled = true;
   $("open").textContent = "Reading…";
   $("fileError").hidden = true;
   try {
@@ -743,7 +864,7 @@ async function loadLocal(file, index = 0) {
     activeFile?.db.close();
     activeFile = { db, book, index, name, columns: table.columns };
     clearViews();
-    fileControls(table);
+    fileControls(table, instant);
     if (notice) {
       $("fileError").textContent = notice;
       $("fileError").hidden = false;
@@ -760,7 +881,7 @@ async function loadLocal(file, index = 0) {
     $("fileError").hidden = false;
   } finally {
     if (token === loadId) {
-      $("open").disabled = false;
+      $("instant").disabled = $("open").disabled = false;
       $("open").textContent = activeFile ? "↑  Replace file" : "↑  Open file";
     }
   }
@@ -806,6 +927,15 @@ for (let i = 1; i <= 3; i++) {
   }
   $("entries").append(set);
 }
+const [header, ...lines] = readDelimited(exampleCsv);
+const blindHeader = $("blindRows").createTHead().insertRow();
+for (const title of header) blindHeader.append(el("th", title));
+const blindBody = $("blindRows").createTBody();
+for (const row of lines) {
+  const tr = blindBody.insertRow();
+  for (const cell of row) tr.append(el("td", cell));
+}
+let fileStudy = false;
 $("survey").onsubmit = (e) => {
   e.preventDefault();
   const questions = [1, 2, 3].map((i) => ({
@@ -817,18 +947,360 @@ $("survey").onsubmit = (e) => {
     return;
   }
   downloadLocal(
-    "AskSQL-questions.json",
-    JSON.stringify({ version: 1, questions }, null, 2),
+    fileStudy ? "AskSQL-sheet-questions.json" : "AskSQL-questions.json",
+    JSON.stringify(
+      fileStudy
+        ? { version: 2, study: "sheet-v5", questions }
+        : { version: 1, questions },
+      null,
+      2,
+    ),
     "application/json",
   );
   $("saved").textContent =
     "Your download is ready. Please share the JSON file privately with the person who invited you.";
 };
+const fileReport = JSON.parse($("fileScores").textContent);
+const firstScores = JSON.parse($("pilot").textContent);
+const fileMethods = {
+  v4: "V4 rules",
+  off: "Model off",
+  fixed: "Always sum",
+  least: "Least likely",
+  keywords: "Keywords",
+  v5: "V5 transformer",
+};
+function renderSheetEvaluation() {
+  const { results, cases, answerable, unanswerable, incremental } = fileReport;
+  const total = cases.length;
+  $("fileBars").replaceChildren();
+  $("fileStats").replaceChildren();
+  for (const [id, label] of Object.entries(fileMethods)) {
+    const s = results[id],
+      row = $("fileStats").insertRow();
+    for (const value of [
+      label,
+      s.matched,
+      s.wrong,
+      s.declined,
+      s.safe + " / " + unanswerable,
+      s.changedSQL,
+    ])
+      row.append(el("td", value));
+    if (["off", "fixed", "keywords", "v5"].includes(id)) {
+      const wrap = el("div", "", "barline"),
+        track = el("div", "", "track"),
+        bar = el("div", "", "fill");
+      bar.style.width = (s.matched * 100) / answerable + "%";
+      track.append(bar);
+      wrap.append(
+        el("span", label),
+        track,
+        el("b", s.matched + "/" + answerable),
+      );
+      $("fileBars").append(wrap);
+    }
+  }
+  $("fileBreakdown").textContent =
+    "V5 matched " +
+    results.v5.matched +
+    " of " +
+    answerable +
+    " answerable questions and declined " +
+    results.v5.declined +
+    ". It declined " +
+    results.v5.safe +
+    " of " +
+    unanswerable +
+    " questions that needed clarification. Turning the model on added " +
+    incremental.length +
+    " correct answers. A separate keyword classifier tied the model.";
+  $("firstRun").textContent =
+    "On the first run, v5 and the keyword classifier each matched " +
+    firstScores.v5.matched +
+    "/" +
+    answerable +
+    ". We fixed year filters and “filled in” in the shared parser. The results above are replays on those same " +
+    total +
+    " questions.";
+  $("fileCase").replaceChildren(
+    ...cases.map((c, i) => new Option(c.key + " · " + c.question, i)),
+  );
+  $("fileMethod").replaceChildren(
+    ...Object.entries(fileMethods).map(([id, label]) => new Option(label, id)),
+  );
+  $("fileMethod").value = "v5";
+  $("fileCase").value = String(
+    cases.findIndex((c) => c.methods.v5.results[0].route === "learned"),
+  );
+  $("fileCase").onchange = $("fileMethod").onchange = renderSheetCase;
+  renderSheetCase();
+}
+function renderSheetCase() {
+  const c = fileReport.cases[$("fileCase").value],
+    method = c.methods[$("fileMethod").value],
+    a = method.results[0];
+  $("fileQuestion").textContent = c.question;
+  const verdict = {
+    matched: "Matched both tables",
+    safe: "Correctly declined",
+    wrong: "Different rows",
+    declined: "No answer",
+    unsafe: "Answered when clarification was needed",
+  }[method.verdict];
+  $("fileVerdict").textContent =
+    verdict + (a.operation ? " · " + a.operation : "");
+  $("fileSql").textContent = a.sql || a.reason;
+  $("fileReference").textContent =
+    c.reference || "Ask for clarification or decline.";
+  const result = (rows) =>
+    rows
+      .map(
+        (values, i) =>
+          "Table " +
+          (i ? "B" : "A") +
+          "   " +
+          (values ? JSON.stringify(values) : "No rows issued"),
+      )
+      .join("\n");
+  $("fileActual").textContent = result(method.results.map((r) => r.values));
+  $("fileExpected").textContent = c.expected
+    ? result(c.expected)
+    : "No query expected.";
+}
+renderSheetEvaluation();
+
+function questionBtn(label, text = label) {
+  const btn = el("button", label, "small");
+  btn.title = text;
+  btn.onclick = () => askSample(text);
+  return btn;
+}
+function setFollowups(out) {
+  const box = $("follow");
+  box.replaceChildren();
+  box.hidden = true;
+  if (
+    !activeFile ||
+    !out.canonical ||
+    out.label === "preview" ||
+    out.label === "ranked rows"
+  )
+    return;
+  const cols = activeFile.columns;
+  const filter = splitCondition(out.canonical)[1];
+  const category = cols.find(
+    (c) => c.kind === "text" && c.values.length > 1 && c.values.length < 40,
+  );
+  const nextGroup = cols.find(
+    (c) =>
+      c.kind === "text" &&
+      c.values.length > 1 &&
+      !out.canonical.toLowerCase().includes(c.name.toLowerCase()),
+  );
+  if (
+    /^(?:sum|average|minimum|maximum|count|total) /i.test(out.canonical) &&
+    nextGroup &&
+    !/\b(in|during|for) \d\d\d\d$/i.test(out.canonical)
+  )
+    box.append(questionBtn("By " + nextGroup.name));
+  if (filter) box.append(questionBtn("Clear filters"));
+  else if (category && !/ (?:for|in|during) [^`]+$/i.test(out.canonical)) {
+    const value = category.values.find(
+      (v) => v.length < 30 && !/["\r\n?!.]/.test(v) && matchCategory(v, cols),
+    );
+    if (value) box.append(questionBtn("What about " + value + "?"));
+  }
+  if (activeFile.before)
+    box.append(questionBtn("Previous calculation", activeFile.before));
+  if (box.childElementCount) {
+    box.prepend(el("span", "Follow up"));
+    box.hidden = false;
+  }
+}
+function prepareOverview(table, metric, dim, date) {
+  const { columns, rows } = table;
+  const measures = columns.filter((c) => c.kind === "number");
+  const categories = columns.filter((c) => c.kind === "text");
+  $("overview").hidden = false;
+  $("contextBar").hidden = false;
+  $("measurePick").replaceChildren(
+    new Option("Row count", "rows"),
+    ...measures.map((c) => new Option(c.name, c.i)),
+  );
+  $("breakPick").replaceChildren(
+    new Option("No breakdown", ""),
+    ...categories.map((c) => new Option(c.name, c.i)),
+    ...columns
+      .filter((c) => c.kind === "date")
+      .map((c) => new Option("Month · " + c.name, c.i)),
+  );
+  if (metric) $("measurePick").value = metric.i;
+  if (dim || date) $("breakPick").value = (dim || date).i;
+  activeFile.count = rows.length;
+  renderOverview();
+}
+function renderOverview() {
+  const { columns, db, count } = activeFile;
+  const measure = columns[$("measurePick").value],
+    dimension = columns[$("breakPick").value];
+  const column = measure ? quoteColumn(measure.name) : null;
+  const amount = measure ? "SUM(" + column + ")" : "COUNT(*)";
+  const value = (v) => (v == null ? "—" : numeric.format(v));
+  const cards = $("kpis");
+  const cells = columns.reduce((n, c) => n + c.blank, 0);
+  cards.replaceChildren();
+  const add = (label, v) => {
+    const card = el("div");
+    card.append(el("span", label, "mini"), el("b", value(v)));
+    cards.append(card);
+  };
+  add("Rows", count);
+  $("overviewTitle").textContent =
+    (measure ? measure.name : "Row count") + " · all rows";
+  if (measure) {
+    const [sum, avg] = db.exec(
+      "SELECT " + amount + ", AVG(" + column + ") FROM dataset",
+    )[0].values[0];
+    add("Total", sum);
+    add("Average", avg);
+    add("Blank values", measure.blank);
+  } else {
+    add("Columns", columns.length);
+    add("Blank cells", cells);
+    add("Date columns", columns.filter((c) => c.kind === "date").length);
+  }
+  $("chartShell").hidden = !dimension;
+  const host = $("overviewChart");
+  host.replaceChildren();
+  $("chartQuery").onclick = null;
+  if (!dimension) return;
+  const time = dimension.kind === "date";
+  const key = quoteColumn(dimension.name);
+  const bucket = time ? "substr(" + key + ",1,7)" : key;
+  const query =
+    "SELECT " +
+    bucket +
+    ", " +
+    amount +
+    " FROM dataset GROUP BY 1 ORDER BY " +
+    (time ? "1 DESC" : "2 DESC NULLS LAST, 1") +
+    " LIMIT " +
+    (time ? 12 : 6);
+  const rows = db.exec(query)[0]?.values || [];
+  if (time) rows.reverse();
+  const unit = measure ? measure.name : "Rows";
+  const full = measure ? "Sum " + sheetName(measure) : "Count rows";
+  const command = time
+    ? full + " by month of " + sheetName(dimension)
+    : "Top 6 " + sheetName(dimension) + " by " + full;
+  $("chartQuery").title = command;
+  $("chartQuery").onclick = () => {
+    askSample(command);
+    $("form").scrollIntoView({ block: "center" });
+  };
+  $("chartTitle").textContent =
+    (time ? "Latest months" : "Leading groups") +
+    " · " +
+    unit +
+    " by " +
+    dimension.name;
+  const max = Math.max(0, ...rows.map((r) => r[1] ?? 0)),
+    min = Math.min(0, ...rows.map((r) => r[1] ?? 0));
+  const span = max - min || 1;
+  for (const [k, v] of rows) {
+    const text = k ?? "Blank";
+    const ok =
+      k === null ||
+      time ||
+      (typeof k === "string" && k.length < 120 && !/["\r\n]|\s{2}/.test(k));
+    const line = el(ok ? "button" : "div", "", "seriesRow");
+    const track = el("span", "", "seriesTrack"),
+      bar = el("i", "", v < 0 ? "negative" : "");
+    bar.style.left = (100 * (Math.min(0, v) - min)) / span + "%";
+    bar.style.width = (100 * Math.abs(v)) / span + "%";
+    track.append(bar);
+    line.append(el("span", text), track, el("b", value(v)));
+    if (ok) {
+      const field = sheetName(dimension);
+      let where;
+      if (k === null) where = field + " is blank";
+      else if (time) {
+        const [year, month] = k.split("-").map(Number);
+        const next =
+          month === 12
+            ? year + 1 + "-01"
+            : year + "-" + String(month + 1).padStart(2, "0");
+        where = field + " >= " + k + "-01 and " + field + " < " + next + "-01";
+      } else where = field + ' = "' + k + '"';
+      const question = "Show first 100 rows where " + where;
+      line.title = "Inspect rows · " + text;
+      line.onclick = () => {
+        askSample(question);
+        $("form").scrollIntoView({ block: "center" });
+      };
+    }
+    host.append(line);
+  }
+  const available = rows.filter(([k, v]) => k != null && v != null);
+  let caption = "Select a bar to inspect the underlying rows. ";
+  if (time && available.length > 1) {
+    const [first, last] = available.slice(-2);
+    const delta = last[1] - first[1];
+    caption +=
+      unit +
+      " changed by " +
+      (delta > 0 ? "+" : "") +
+      value(delta) +
+      " between " +
+      first[0] +
+      " and " +
+      last[0] +
+      ". Periods may be incomplete.";
+  } else if (available.length) {
+    const [k, v] = available[0];
+    caption += k + " leads the displayed named groups with " + value(v) + ".";
+  }
+  $("finding").textContent = caption;
+}
+$("measurePick").onchange = $("breakPick").onchange = renderOverview;
+$("modelOn").onchange = () => {
+  if (!activeFile || !$("question").value.trim()) return;
+  // The last successful follow-up is already expanded. Toggling shouldn't add a filter twice.
+  if (
+    !$("output").hidden &&
+    $("methodBadge").textContent === "Follow-up" &&
+    $("resolved").textContent === activeFile.previous
+  ) {
+    $("question").value = activeFile.previous;
+    resizeInput();
+  }
+  run();
+};
+function openExample() {
+  if (!storeDB) return;
+  const file = new File([exampleCsv], "AskSQL-example.csv", {
+    type: "text/csv",
+  });
+  return loadLocal(file, 0, true);
+}
+$("instant").onclick = openExample;
+
 function hashView() {
-  if (location.hash !== "#questions") {
+  if (!["#questions", "#sheet-questions"].includes(location.hash)) {
     switchView(location.hash === "#evaluation");
+    if (location.hash === "#sample" && storeDB && !activeFile) openExample();
     return;
   }
+  const spreadsheet = location.hash === "#sheet-questions";
+  if (spreadsheet !== fileStudy) {
+    $("survey").reset();
+    $("saved").textContent =
+      "Send the downloaded JSON file to the person who invited you. This page does not submit anything.";
+  }
+  fileStudy = spreadsheet;
+  $("storePrompt").hidden = fileStudy;
+  $("filePrompt").hidden = !fileStudy;
   $("volunteers").hidden = false;
   $("lab").hidden = $("bench").hidden = true;
   for (const id of ["labTab", "benchTab"])
@@ -844,11 +1316,12 @@ initSqlJs({ wasmBinary: bytes($("wasm").textContent) })
     storeDB = new SQL.Database(bytes($("db").textContent));
     storeDB.run("PRAGMA query_only=ON");
     $("status").textContent = "Running locally";
-    $("ask").disabled = $("open").disabled = false;
+    $("instant").disabled = $("ask").disabled = $("open").disabled = false;
     for (const b of $("examples").querySelectorAll("button"))
       b.disabled = false;
     resizeInput();
-    run();
+    if (location.hash === "#sample") openExample();
+    else run();
   })
   .catch((e) => {
     $("status").textContent = "Database unavailable";
