@@ -1,0 +1,73 @@
+{
+  "previous": {
+    "n": 100,
+    "trained": {
+      "correct": 53,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    },
+    "fixed": {
+      "correct": 53,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    },
+    "least": {
+      "correct": 53,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    }
+  },
+  "fresh": {
+    "n": 100,
+    "trained": {
+      "correct": 93,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    },
+    "fixed": {
+      "correct": 93,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    },
+    "least": {
+      "correct": 93,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    }
+  },
+  "challenge": {
+    "n": 60,
+    "trained": {
+      "correct": 45,
+      "changed_sql": [],
+      "gained": [],
+      "lost": []
+    },
+    "fixed": {
+      "correct": 46,
+      "changed_sql": [
+        "v3-018"
+      ],
+      "gained": [
+        "v3-018"
+      ],
+      "lost": []
+    },
+    "least": {
+      "correct": 46,
+      "changed_sql": [
+        "v3-018"
+      ],
+      "gained": [
+        "v3-018"
+      ],
+      "lost": []
+    }
+  }
+}
