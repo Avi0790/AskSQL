@@ -1,84 +1,96 @@
 # AskSQL
 
-Ask a question about a fictional store, see the SQL behind the answer, and check the result against the underlying data. AskSQL runs offline in one HTML file. The two small transformers were trained from scratch in PyTorch. A JavaScript inference engine and SQLite run locally in the browser.
+**[Open AskSQL](https://avi0790.github.io/AskSQL/)** · [Two-minute walkthrough](docs/demo.md) · [Check the evidence](https://avi0790.github.io/AskSQL/#evaluation) · [Contribute questions](https://avi0790.github.io/AskSQL/#questions)
 
-**[Open the demo file](index.html)** · [How it works](docs/design.md) · [Evaluation](docs/evaluation.md) · [Two-minute walkthrough](docs/demo.md)
+AskSQL is a **rule-based SQL compiler** with two experimental language models for a fictional retail store. Ask a supported question about a spreadsheet or the store, see the exact SQL and check the result. Queries run locally in SQLite. The [standalone page](index.html) works offline after download. No account, server or API key is needed.
 
-On GitHub, download the raw `index.html` file and open it in a current browser with JavaScript and WebAssembly enabled. No API key, Python environment, server or account is required for the demo.
+## Try a file
 
-## Try it
+1. Select **Get sample CSV**, then **Open file**. You can also drop your own CSV, TSV or XLSX file onto the query lab.
+2. Inspect the first rows and the column details. Check types, blanks and examples. The calculation controls and suggested questions adapt to the current columns.
+3. Try these questions using the sample. Change a filter and check how the SQL and rows change.
 
-> What were the top 5 dates for Garden revenue in 2024?
+| Question | Expected result |
+| --- | --- |
+| Total Sales | 810 |
+| Sum Sales by Region | East 280, South 150, West 380 |
+| Which Region has the highest Sales? | West, 380 |
+| Sum Sales where Region = East and Product = Planter | 150 |
+| Average Sales by month of Order Date | January 175, February 125, March 105 |
 
-| Date | Revenue |
-| --- | ---: |
-| June 10 | $418.44 |
-| September 29 | $388.08 |
-| August 28 | $340.90 |
-| November 22 | $316.45 |
-| February 7 | $313.71 |
+**How the file path works.** [The importer](web/files.mjs) reads UTF-8 text or an Excel worksheet and creates a separate, read-only SQLite table in memory. [The grammar](web/table.mjs) matches your column names, aggregates, groupings, ranking requests, date periods and simple filters joined with `and`. Use backticks around column names that contain keywords. Inputs are parsed as questions. Raw SQL is never accepted as a command.
 
-The query multiplies the actual unit price by the quantity for each line on a completed order, sums by date, then sorts the totals. Change **Garden** to **Audio**, or change **revenue** to **units**. Inspect the new SQL and export the displayed rows as CSV.
+**Limits.** Use a single table with unique headers, up to 12 MiB, 100,000 data rows, 100 columns and one million cells. Excel supports visible worksheets with plain data in modern browsers. Export formulas, merged cells or unusually formatted workbooks as values first. The importer skips empty records, trims cells, treats blanks as NULL and conservatively recognizes numbers and ISO dates. Mixed columns, IDs and leading-zero codes can remain text. Verify monetary precision and date formats. File mode has no joins, general chat, model inference or forecasting.
 
-## Why I built it
+**Privacy.** The application reads files in the tab. There is no server-side processing, analytics or local storage of your table. Removing or replacing a file closes the in-memory database. Results and CSV exports show at most 100 rows. Downloaded files stay on your device. The browser tests exercise imports with networking disabled.
 
-Questions about products, orders and shoppers can sound alike and need very different SQL. A single purchase may contain ten units and involve one customer. AskSQL makes those distinctions visible by showing both the selected operation and the rows it returned.
+## What the demo store can answer
 
-- **Query lab** runs a new query on 20,000 synthetic orders and 59,702 order lines. The database also contains 2,000 customers and 300 products.
-- **How the query was built** shows the recognized filters, the model's proposal, the decision used in SQL and, where applicable, attention from four heads.
-- **Evaluation** lets you inspect 260 AI-written questions. Select a wrong result, compare the SQL with its reference and retry the question in the lab.
+The store contains 20,000 fictional orders, 59,702 order lines, 2,000 customers and 300 products from 2022–2025. [Retail rules](web/retail.mjs) handle explicit operations, reject unsupported conditions and check the older planner's output. The result panel explains assumptions. Verify the generated SQL before relying on an answer. Unfamiliar wording can still produce a plausible but incorrect interpretation.
 
-## What changed in v3
+| Question | Result on the included store | Meaning |
+| --- | --- | --- |
+| How many new customers in 2024? | 20 | First completed purchase in the available history. Signup dates are unavailable. |
+| Best selling product in each category | 12 winners, including Leather Wallet in Accessories with 479 units | Rank products separately within each category. Break ties by product name. |
+| How many customers in Texas who bought more than 5 items? | 135 | Sum quantities on completed orders per Texas customer, then require more than five. |
+| Which product sells the most? | Lemonade, 515 units | Rank completed sales by units. |
+| Cheapest product | River Sparkling Water, $2.47 | Compare catalog prices. |
+| How many orders over $500? | 2,552 | Sum each completed basket using actual line prices, then compare with 50,000 cents. |
 
-V2 chose among 69 fixed SQL patterns. V3 adds an 89,490-parameter transformer that separately predicts the measure, grouping and sort order. Typed filters and rules constrain the query builder. The application also uses direct field selection and the original v2 model. [See the code path](web/planner.mjs).
+Adding “per order” to the Texas customer question changes its meaning. AskSQL declines that version because its buyer threshold only covers totals across the requested period. [The regression suite](tests/test_review.py) checks ten questions against separate Python calculations over raw records on two stores and checks twenty requests that should be declined.
 
-| Study | V2 | V3 |
-| --- | ---: | ---: |
-| **60 questions written after the v3 freeze** | **6/60** | **45/60** |
-| Earlier AI set A | 38/100 | 53/100 |
-| Earlier AI set B | 67/100 | 93/100 |
+## Did the v3 transformer help?
 
-A correct answer had to match the full result on two versions of the database. On the 60-question check, v3 returned seven incorrect answers and declined eight. All 15 counted as misses. This measures the combined application on one retail schema. The questions were written by AI with knowledge of the design. Independent human validation remains open.
+The trained v3 transformer proposes a measure, grouping and sort direction. The [frozen planner](web/planner.mjs) uses keyword rules, direct lookups and a separate v2 model that can select one of 69 patterns. Replacing the v3 output changed only **one SQL query out of 260**. Both replacements corrected that case, `v3-018`. These tests provide no evidence of a benefit from the v3 predictions. The v2 fallback was held constant. Its contribution remains unmeasured.
 
-The application also passed all 12,576 older template-based regression cases after development targeted those gaps. [Read how the questions, scoring and limitations differ](docs/evaluation.md).
+| V3 prediction intervention | Set A | Set B | Challenge |
+| --- | ---: | ---: | ---: |
+| Trained predictions | 53/100 | 93/100 | 45/60 |
+| Fixed revenue, month and default ordering | 53/100 | 93/100 | 46/60 |
+| Least likely class for each decision | 53/100 | 93/100 | 46/60 |
 
-## Run locally
+[Intervention code](tools/controls.mjs) · [Paired results](reports/controls.json) · [Original model design](docs/design.md) · [Original evaluation](docs/evaluation.md)
 
-The standalone page is self-contained. The command line uses Node.js 22 or later and the bundled SQLite runtime. It does not require an npm installation.
+## V4 development checks
 
-```bash
-node tools/ask.mjs "Which product ranked first by customers in March 2025?"
-node --test tests/compiler.test.mjs
-node tools/probe.mjs
-```
+All 260 questions were AI-written. We saw these cases while improving v4. This is a **regression report** for the retail demo. It cannot estimate performance on other people's questions or files. The six examples above and spreadsheet tests are separate checks.
 
-Use Python 3.12 and Node.js for the release checks. From the extracted project directory run the following.
+| Question set | Matched both stores | Declined | Returned incorrect results |
+| --- | ---: | ---: | ---: |
+| Set A | 58/100 | 42 | 0 |
+| Set B | 93/100 | 7 | 0 |
+| Challenge | 57/60 | 3 | 0 |
+| Total | **208/260** | **52** | **0** |
 
-```bash
+Every decline counts as a miss. The [evaluator](asksql/review.py) compares the complete answer with the reference on the original store and a second store with different locations, prices and transactions. It checks duplicate rows, column counts and requested ordering. The [report](reports/review.json) includes every issued query and decline. These results do not establish that the compiler always detects omitted conditions.
+
+**Independent human testing is pending.** The [question form](https://avi0790.github.io/AskSQL/#questions) collects three questions and their intended meanings before showing the demo. It downloads a local JSON file. [The evaluation protocol](docs/human.md) describes intake, reference labeling and separate scoring of answers and appropriate refusals for 5–10 volunteers. No human results are claimed.
+
+## Reproduce locally
+
+Use Node.js 22+ and Python 3.11+. Only the optional training and model parity checks use PyTorch.
+
+```sh
+node tools/query.mjs "Which product sells the most?"
+node --test tests/*.test.mjs
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m asksql.build --check
 python -m pytest -q
-python -m asksql.evaluate --check
+python -m asksql.controls --check
+python -m asksql.review --check
+python -m asksql.build --check
 ```
 
-On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` for the Python commands. The training-only test skips if PyTorch is absent. [Training, browser tests and offline rebuild instructions](docs/design.md) cover the optional dependencies.
+To rebuild after changing the compiler, run `python -m asksql.review` followed by `python -m asksql.build`. The original v3 artifacts and `tools/ask.mjs` are preserved for replay. The current entry point is `tools/query.mjs`.
 
-## Source map
+For optional browser tests, install Playwright and openpyxl, then run the following commands. Both scripts take `--chromium /path/to/chromium` if you already have a browser.
 
-| Location | Purpose |
-| --- | --- |
-| [asksql/train.py](asksql/train.py) | Generates abstract examples, trains the new transformer and exports weights |
-| [web/network.mjs](web/network.mjs) | Computes the transformer forward pass for both networks |
-| [web/grounding.mjs](web/grounding.mjs) | Extracts typed values and runs the v2 comparison |
-| [web/compiler.mjs](web/compiler.mjs) | Assembles a bounded set of SQL operations |
-| [asksql/evaluate.py](asksql/evaluate.py) | Compares complete SQLite results against references |
-| [data/schema.sql](data/schema.sql) | Defines the four retail tables and indexes |
-| [tools/browser_test.py](tools/browser_test.py) | Tests the offline interface and checks all 260 saved predictions |
+```sh
+python -m pip install playwright openpyxl
+python -m playwright install chromium
+python tools/browser_test.py
+python tools/files_browser_test.py
+```
 
-### Scope and credits
-
-Use the included synthetic database. Inspect the generated SQL before relying on an answer. Percentages, exclusions, comparisons across periods and multi-condition customer histories remain difficult. The demo displays and exports up to 100 rows. Evaluation uses the complete result, with an explicit upper bound of 60,000 rows.
-
-The bundled [sql.js](https://github.com/sql-js/sql.js) 1.13.0 runtime includes its [MIT license](web/vendor/LICENSE) and [authors](web/vendor/AUTHORS). The exercise, models and evaluation were developed with AI assistance.
+The bundled [sql.js](https://github.com/sql-js/sql.js) 1.13.0 runtime includes its [MIT license](web/vendor/LICENSE) and [authors](web/vendor/AUTHORS). The two experimental transformers were trained from scratch in PyTorch. The application, models, tests and documentation were developed with AI assistance.
