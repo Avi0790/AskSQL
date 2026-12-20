@@ -1,21 +1,35 @@
-# A two-minute walkthrough
+# Two-minute AskSQL walkthrough
 
-Use the [live page](https://avi0790.github.io/AskSQL/) and the included fictional sample. Hide personal tabs, downloads and notifications before recording.
+Use the [live spreadsheet demo](https://avi0790.github.io/AskSQL/#sample). All six rows are fictional. Keep the same dataset throughout the demonstration.
 
-## 0:00–0:25 · Show the problem
+## 0:00–0:25 · The question
 
-A manager wants to know which region generated the most sales. Open **Get sample CSV**, then **Open file**. Show the six rows and expand the column details. The spreadsheet stays in the browser.
+A store manager wants to find the region with the most sales and check the answer. Click **Preview**. Each row is a sale, with the total value in Sales. Type “Which Region brought in the most Sales?” and run the query. West leads with 380.
 
-## 0:25–0:55 · Verify a calculation
+## 0:25–0:50 · The AI decision
 
-Ask “Which Region has the highest Sales?” West leads with 380. Its two sales were 260 and 120. Point out `SUM`, `GROUP BY` and the descending sort. Change the question to “Sum Sales where Region = East and Product = Planter”. The result is 150 from 90 plus 60.
+Show **Use file model**. Turning it off leaves this wording unresolved. Turn it on and open **How the query was built**. A small PyTorch transformer running in JavaScript recognizes a request to rank groups by total sales. The compiler builds SQL using the matched columns. Point out the sum, grouping, descending order and one-row limit. The displayed model score can still be wrong.
 
-## 0:55–1:25 · Show a boundary
+## 0:50–1:10 · Check the numbers
 
-Select **Remove file**. Ask “How many customers in Texas who bought more than 5 items?” The demo counts 135, using quantities across completed purchases. Point to the state filter and the threshold after grouping. Add “per order”. The program declines because this requires a different calculation.
+Select West in **File overview**. The sales of 260 and 120 add up to 380. East has 280 and South has 150. All three regions add up to 810. The overview continues to describe the entire file when you filter a question.
 
-## 1:25–2:00 · Explain the experiment
+## 1:10–1:35 · An ambiguous request
 
-Open **Evaluation**. The store includes an experimental transformer trained to predict three parts of a query. Replacing its predictions changed one query across 260 AI-written tests and improved that result. This finding motivated the emphasis on explicit rules, inspectable SQL and checks for dropped conditions. The new version matches 208 known questions on both stores and declines 52. File queries use column-aware rules. Independent user testing is still pending.
+Ask “Tell me about Sales”. Choose the sum from the clarification buttons. Ask “By Product” followed by “What about West?” The result separates Bench 260 and Planter 120. Point to the region filter and the product grouping in the SQL.
 
-Avoid claims about time savings, unseen-user accuracy or the transformer improving results. The evidence here covers synthetic data and development checks.
+## 1:35–2:00 · The test
+
+Open [Evaluation](https://avi0790.github.io/AskSQL/#evaluation). Each answer needed to match reference SQL on two versions of the data. The model answered 46 of 48 answerable development questions correctly, against 12 with the model disabled. A keyword alternative also matched 46. Both declined all 12 unsupported requests. An independent test with people who have never seen these prompts is the next step.
+
+## Questions to prepare for
+
+**What changed from the earlier project?** The v3 retail rules made most of that model’s decisions redundant. V5 gives the spreadsheet model a distinct task. For supported conversational phrasing it selects the operation. The compiler can reject an incompatible choice. Direct commands such as “Sum Sales” still use rules.
+
+**Why keep a model if keywords tie?** The model is an experiment in recognizing phrasing across different column names. So far the keyword approach has matched its accuracy on these questions. Before choosing a production approach, compare both on blind questions, including false answers, missed questions and latency. A simpler classifier may be sufficient.
+
+**What data reaches the network?** The browser replaces matched column names with field and grouping placeholders and sets filters aside. The classifier reads that token sequence. SQLite uses the local rows. There is no remote AI service.
+
+**How can this fail?** The vocabulary is small. Unrecognized words can trigger a refusal. A plausible interpretation can still choose the wrong operation. Confirm the generated calculation and check source rows. Never promise general chat, verified business savings or accuracy on other people's files.
+
+**How was this built?** The implementation, training examples, tests and documentation used AI coding assistance. Be clear about the work you personally did and the parts you can explain. Keep all employer and client data out of your demo.

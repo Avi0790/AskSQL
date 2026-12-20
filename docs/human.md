@@ -1,6 +1,36 @@
-# Independent question study
+# Independent question studies
 
-**Status — awaiting submissions.** The 260 earlier questions are AI-written. This protocol keeps new questions separate. No sample or automated test counts as a person.
+**Status — awaiting submissions.** The v5 spreadsheet comparison uses 60 AI-written requests. The older store comparison uses 260. Neither set represents independent users.
+
+## Spreadsheet study for v5
+
+Record the release commit. Invite 5–10 people who have not seen the demo or examples to use only the [spreadsheet form](https://avi0790.github.io/AskSQL/#sheet-questions). Avoid suggesting any example questions. A short invitation follows.
+
+> Would you help test a spreadsheet tool? Open this form before trying the demo. Look at the six fictional sales and write three questions in your own words. For each, say what you’d expect the answer to include. Please work independently without AI, use only the sample data and send the downloaded JSON file back to me privately. Leave out names and private information.
+>
+> https://avi0790.github.io/AskSQL/#sheet-questions
+
+The form downloads the three questions and intentions to the participant's device. It sends nothing to the site. Keep the original wording and include difficult questions. Store one checked file per person in the ignored folder `experiment/sheets/`. Never commit raw responses or report synthetic tests as human answers.
+
+```sh
+node tools/sheet_human.mjs prepare experiment/sheets/*.json > experiment/sheet-labels.json
+```
+
+Intake copies only the text and intent. It rejects identical submissions, records source and code hashes and creates blank answer fields. Before running the app, two reviewers should independently calculate the expected answers on [these six rows](../web/example.mjs), resolve disagreements and record any ambiguities.
+
+- Set each `reference` to an array of rows. For example, a single total looks like `[[810]]` and a leading group looks like `[["West",380]]`. Use numeric values for numbers. Use an empty array for a result with no rows. Put the grouping key first.
+- Set `ordered` to `true` if ordering matters. Otherwise the scorer compares full rows in any order, including duplicates. Review exact numeric values before scoring.
+- Use `"DECLINE"` when the question is genuinely ambiguous or the requested information is missing. If an answer is calculable from the file, provide it even when the grammar may be too limited.
+- Keep the labels and hashes unchanged after scoring. Document any reference corrections separately. The scorer accepts expected values and does not run participant-supplied SQL.
+
+```sh
+node tools/sheet_human.mjs score experiment/sheet-labels.json > experiment/sheet-outcomes.json
+```
+
+Report the number of people, the raw denominators and every method’s counts. Separate declined answerable questions from correct refusals. The scorer compares all six approaches on the same six-row sample. This single-table study cannot measure generalization across files. Manually check any suspicious matches and document accidental ties. Keep later fixes separate and recruit new participants for the next independent round.
+
+## Earlier retail study
+
 
 1. Record the release commit and keep a clean checkout. Recruit 5–10 people who have not seen the demo, examples or evaluation. Give them only the [blank question form](https://avi0790.github.io/AskSQL/#questions). Ask each person to work independently without an AI assistant.
 2. Each person writes three questions in their own words about the fictional store and states what an answer should include. They download a JSON file and return it privately. The website never transmits answers. Do not request personal, employer or client information.
