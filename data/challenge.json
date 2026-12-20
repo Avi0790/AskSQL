@@ -1,0 +1,362 @@
+[
+  {
+    "id": "v3-001",
+    "question": "How many units did we sell per city in 2024? Sort by the city name.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT city,sum(quantity) FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2024-%' GROUP BY city ORDER BY city;"
+  },
+  {
+    "id": "v3-002",
+    "question": "Rank the top 4 cities in Ohio by Kitchen units sold in 2023.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT city,sum(quantity) FROM orders JOIN customers USING(customer_id) JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE state='OH' AND category='Kitchen' AND ordered_on LIKE '2023-%' AND status='completed' GROUP BY city ORDER BY 2 DESC,1 LIMIT 4;"
+  },
+  {
+    "id": "v3-003",
+    "question": "I need units by city for completed orders of Atlas Candle in Q3 2025.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT city,sum(quantity) FROM orders JOIN customers USING(customer_id) JOIN order_items USING(order_id) JOIN products p USING(product_id) WHERE p.name='Atlas Candle' AND ordered_on BETWEEN '2025-07-01' AND '2025-09-30' AND status='completed' GROUP BY city ORDER BY city;"
+  },
+  {
+    "id": "v3-004",
+    "question": "What were Indiana's three slowest cities by sales quantity in 2022? Show units and use alphabetical ties.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT city,sum(quantity) FROM orders JOIN customers USING(customer_id) JOIN order_items USING(order_id) WHERE state='IN' AND ordered_on LIKE '2022-%' AND status='completed' GROUP BY city ORDER BY 2,1 LIMIT 3;"
+  },
+  {
+    "id": "v3-005",
+    "question": "For each category, count the distinct completed orders in August 2024.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT category,count(distinct order_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE status='completed' AND ordered_on LIKE '2024-08-%' GROUP BY category ORDER BY category;"
+  },
+  {
+    "id": "v3-006",
+    "question": "Which five categories appeared on the most completed orders from Pennsylvania in 2025? Include counts.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT category,count(distinct order_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) JOIN customers USING(customer_id) WHERE status='completed' AND ordered_on LIKE '2025-%' AND state='PA' GROUP BY category ORDER BY 2 DESC,1 LIMIT 5;"
+  },
+  {
+    "id": "v3-007",
+    "question": "How many cancelled orders did we see in each department for 2022?",
+    "topic": "Withheld combinations",
+    "sql": "SELECT category,count(distinct order_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE status='cancelled' AND ordered_on LIKE '2022-%' GROUP BY category ORDER BY 1;"
+  },
+  {
+    "id": "v3-008",
+    "question": "Give the bottom 3 categories by completed order count for Q1 2023.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT category,count(distinct order_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE status='completed' AND ordered_on BETWEEN '2023-01-01' AND '2023-03-31' GROUP BY category ORDER BY 2,1 LIMIT 3;"
+  },
+  {
+    "id": "v3-009",
+    "question": "Break down unique customers with completed orders by month in the first half of 2022.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,7),count(distinct customer_id) FROM orders WHERE status='completed' AND ordered_on BETWEEN '2022-01-01' AND '2022-06-30' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-010",
+    "question": "Show monthly customer counts for completed Apparel purchases in 2023.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,7),count(distinct customer_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE status='completed' AND category='Apparel' AND ordered_on LIKE '2023-%' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-011",
+    "question": "Which 3 months had the highest number of distinct buyers from Texas in 2024? Count only completed orders.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,7),count(distinct customer_id) FROM orders JOIN customers USING(customer_id) WHERE state='TX' AND status='completed' AND ordered_on LIKE '2024-%' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 3;"
+  },
+  {
+    "id": "v3-012",
+    "question": "Between July 2023 and February 2024, how many different shoppers placed pending orders each month?",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,7),count(distinct customer_id) FROM orders WHERE status='pending' AND ordered_on BETWEEN '2023-07-01' AND '2024-02-29' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-013",
+    "question": "For each day of February 2024, count the different products sold.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT ordered_on,count(distinct product_id) FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2024-02-%' GROUP BY ordered_on ORDER BY 1;"
+  },
+  {
+    "id": "v3-014",
+    "question": "Which four dates in 2023 had the most distinct products sold? Include the count and put earlier dates first for ties.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT ordered_on,count(distinct product_id) FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2023-%' GROUP BY ordered_on ORDER BY 2 DESC,1 LIMIT 4;"
+  },
+  {
+    "id": "v3-015",
+    "question": "I need the daily product count for completed orders of Garden products in September 2022.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT ordered_on,count(distinct product_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE category='Garden' AND status='completed' AND ordered_on LIKE '2022-09-%' GROUP BY ordered_on ORDER BY 1;"
+  },
+  {
+    "id": "v3-016",
+    "question": "Which two days in March 2025 had the smallest variety of products sold, excluding days without sales?",
+    "topic": "Withheld combinations",
+    "sql": "SELECT ordered_on,count(distinct product_id) FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2025-03-%' GROUP BY ordered_on ORDER BY 2,1 LIMIT 2;"
+  },
+  {
+    "id": "v3-017",
+    "question": "By state, how many unique products were sold in April 2023?",
+    "topic": "Withheld combinations",
+    "sql": "SELECT state,count(distinct product_id) FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2023-04-%' GROUP BY state ORDER BY state;"
+  },
+  {
+    "id": "v3-018",
+    "question": "Rank the leading six states for distinct products purchased in Q2 2024 from the Audio category.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT state,count(distinct product_id) FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE category='Audio' AND status='completed' AND ordered_on BETWEEN '2024-04-01' AND '2024-06-30' GROUP BY state ORDER BY 2 DESC,1 LIMIT 6;"
+  },
+  {
+    "id": "v3-019",
+    "question": "I want the product count in each state for items on cancelled orders during 2025. Count each item once per state.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT state,count(distinct product_id) FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) WHERE status='cancelled' AND ordered_on LIKE '2025-%' GROUP BY state ORDER BY state;"
+  },
+  {
+    "id": "v3-020",
+    "question": "Which state saw the greatest variety of products purchased in October 2022? Return the state code and distinct count.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT state,count(distinct product_id) FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2022-10-%' GROUP BY state ORDER BY 2 DESC,1 LIMIT 1;"
+  },
+  {
+    "id": "v3-021",
+    "question": "Count pending orders by year, oldest year first.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,4),count(*) FROM orders WHERE status='pending' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-022",
+    "question": "For every year on file, how many orders were placed by Florida residents, including all statuses?",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,4),count(*) FROM orders JOIN customers USING(customer_id) WHERE state='FL' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-023",
+    "question": "Which year had the largest number of cancelled orders? Give me the year and count.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,4),count(*) FROM orders WHERE status='cancelled' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 1;"
+  },
+  {
+    "id": "v3-024",
+    "question": "Show completed order counts per year for Electronics between 2022 and 2024.",
+    "topic": "Withheld combinations",
+    "sql": "SELECT substr(ordered_on,1,4),count(distinct order_id) FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE status='completed' AND category='Electronics' AND ordered_on BETWEEN '2022-01-01' AND '2024-12-31' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-025",
+    "question": "Can you check who placed order 12734, the date it came in, and its current status?",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT name,ordered_on,status FROM orders JOIN customers USING(customer_id) WHERE order_id=12734;"
+  },
+  {
+    "id": "v3-026",
+    "question": "Pull the customer name, date and status on receipt #7105.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT name,ordered_on,status FROM customers JOIN orders USING(customer_id) WHERE order_id=7105;"
+  },
+  {
+    "id": "v3-027",
+    "question": "For invoice 6009, who was the buyer, when was it placed, and what is its status?",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT name,ordered_on,status FROM orders JOIN customers USING(customer_id) WHERE order_id=6009;"
+  },
+  {
+    "id": "v3-028",
+    "question": "Which three days in November 2022 were the biggest for Home sales? Give dollars by date.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT ordered_on,sum(quantity*unit_price_cents)/100. FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE category='Home' AND ordered_on LIKE '2022-11-%' AND status='completed' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 3;"
+  },
+  {
+    "id": "v3-029",
+    "question": "Show the four best dates for Apparel sales dollars during the first quarter of 2024.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT ordered_on,sum(quantity*unit_price_cents)/100. FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE category='Apparel' AND ordered_on BETWEEN '2024-01-01' AND '2024-03-31' AND status='completed' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 4;"
+  },
+  {
+    "id": "v3-030",
+    "question": "When did Stationery bring in the most revenue during 2023? I want the winning date with its sales in dollars.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT ordered_on,sum(quantity*unit_price_cents)/100. FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE category='Stationery' AND ordered_on LIKE '2023-%' AND status='completed' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 1;"
+  },
+  {
+    "id": "v3-031",
+    "question": "Provide monthly sales for Drinks in Kentucky for the second half of 2023.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT substr(ordered_on,1,7),sum(quantity*unit_price_cents)/100. FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE state='KY' AND category='Drinks' AND status='completed' AND ordered_on BETWEEN '2023-07-01' AND '2023-12-31' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-032",
+    "question": "For Colorado in 2022, how much did we earn on Kitchen goods in each month?",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT substr(ordered_on,1,7),sum(quantity*unit_price_cents)/100. FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE state='CO' AND category='Kitchen' AND status='completed' AND ordered_on LIKE '2022-%' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-033",
+    "question": "Month by month, show Fitness revenue from Indiana between November 2024 and March 2025.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT substr(ordered_on,1,7),sum(quantity*unit_price_cents)/100. FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE state='IN' AND category='Fitness' AND status='completed' AND ordered_on BETWEEN '2024-11-01' AND '2025-03-31' GROUP BY 1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-034",
+    "question": "List Texas buyers with at least 3 completed orders in 2022. Include customer ID, name and count in ID order.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT customer_id,name,count(*) FROM customers JOIN orders USING(customer_id) WHERE state='TX' AND ordered_on LIKE '2022-%' AND status='completed' GROUP BY customer_id HAVING count(*)>=3 ORDER BY 1;"
+  },
+  {
+    "id": "v3-035",
+    "question": "Who bought from us on four or more completed orders from Ohio during 2025? Give IDs, names and counts.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT customer_id,name,count(*) FROM customers JOIN orders USING(customer_id) WHERE state='OH' AND ordered_on LIKE '2025-%' AND status='completed' GROUP BY customer_id HAVING count(*)>=4 ORDER BY 1;"
+  },
+  {
+    "id": "v3-036",
+    "question": "Which customers living in Arkansas placed more than 2 completed orders in 2023? Show ID, name and number of orders.",
+    "topic": "Previously unsupported tasks",
+    "sql": "SELECT customer_id,name,count(*) FROM customers JOIN orders USING(customer_id) WHERE state='AR' AND ordered_on LIKE '2023-%' AND status='completed' GROUP BY customer_id HAVING count(*)>2 ORDER BY 1;"
+  },
+  {
+    "id": "v3-037",
+    "question": "What is the list price in dollars of the Summit Chef's Knife?",
+    "topic": "Other retail questions",
+    "sql": "SELECT price_cents/100. FROM products WHERE name='Summit Chef''s Knife';"
+  },
+  {
+    "id": "v3-038",
+    "question": "Which category contains the product River Pen Cup?",
+    "topic": "Other retail questions",
+    "sql": "SELECT category FROM products WHERE name='River Pen Cup';"
+  },
+  {
+    "id": "v3-039",
+    "question": "How many products are in our catalog in total?",
+    "topic": "Other retail questions",
+    "sql": "SELECT count(*) FROM products;"
+  },
+  {
+    "id": "v3-040",
+    "question": "Give me revenue in dollars from orders completed on 2022-05-12.",
+    "topic": "Other retail questions",
+    "sql": "SELECT sum(quantity*unit_price_cents)/100. FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on='2022-05-12';"
+  },
+  {
+    "id": "v3-041",
+    "question": "What is the total for receipt 17980 in dollars?",
+    "topic": "Other retail questions",
+    "sql": "SELECT sum(quantity*unit_price_cents)/100. FROM order_items WHERE order_id=17980;"
+  },
+  {
+    "id": "v3-042",
+    "question": "How much did Priya Cruz spend in 2024 on completed orders?",
+    "topic": "Other retail questions",
+    "sql": "SELECT coalesce(sum(quantity*unit_price_cents),0)/100. FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) WHERE name='Priya Cruz' AND status='completed' AND ordered_on LIKE '2024-%';"
+  },
+  {
+    "id": "v3-043",
+    "question": "How many orders were still pending on July 20, 2023?",
+    "topic": "Other retail questions",
+    "sql": "SELECT count(*) FROM orders WHERE status='pending' AND ordered_on='2023-07-20';"
+  },
+  {
+    "id": "v3-044",
+    "question": "What is the average list price, rounded to cents, for all Garden products?",
+    "topic": "Other retail questions",
+    "sql": "SELECT round(avg(price_cents)/100.,2) FROM products WHERE category='Garden';"
+  },
+  {
+    "id": "v3-045",
+    "question": "Which 5 products led in total units sold to customers in Washington during the second quarter of 2025? Include quantities.",
+    "topic": "Other retail questions",
+    "sql": "SELECT p.name,sum(quantity) FROM products p JOIN order_items USING(product_id) JOIN orders USING(order_id) JOIN customers USING(customer_id) WHERE state='WA' AND status='completed' AND ordered_on BETWEEN '2025-04-01' AND '2025-06-30' GROUP BY product_id ORDER BY 2 DESC,product_id LIMIT 5;"
+  },
+  {
+    "id": "v3-046",
+    "question": "For January 2024, what was our biggest completed order in dollars?",
+    "topic": "Other retail questions",
+    "sql": "SELECT max(s)/100. FROM (SELECT sum(quantity*unit_price_cents) s FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2024-01-%' GROUP BY order_id);"
+  },
+  {
+    "id": "v3-047",
+    "question": "List the three leading states by revenue for Audio sales from June to August 2023. Show the state and dollars.",
+    "topic": "Other retail questions",
+    "sql": "SELECT state,sum(quantity*unit_price_cents)/100. FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE category='Audio' AND status='completed' AND ordered_on BETWEEN '2023-06-01' AND '2023-08-31' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 3;"
+  },
+  {
+    "id": "v3-048",
+    "question": "What were the five quietest dates by order count in October 2025, including all statuses? Include each date and count.",
+    "topic": "Other retail questions",
+    "sql": "SELECT ordered_on,count(*) FROM orders WHERE ordered_on LIKE '2025-10-%' GROUP BY 1 ORDER BY 2,1 LIMIT 5;"
+  },
+  {
+    "id": "v3-049",
+    "question": "What percentage of orders were cancelled in Indiana in 2023? Round to two decimals.",
+    "topic": "Stretch questions",
+    "sql": "SELECT round(100.0*avg(status='cancelled'),2) FROM orders JOIN customers USING(customer_id) WHERE state='IN' AND ordered_on LIKE '2023-%';"
+  },
+  {
+    "id": "v3-050",
+    "question": "What was the difference in dollars between the highest and lowest list prices in Home?",
+    "topic": "Stretch questions",
+    "sql": "SELECT (max(price_cents)-min(price_cents))/100. FROM products WHERE category='Home';"
+  },
+  {
+    "id": "v3-051",
+    "question": "How many customers bought both Electronics and Apparel in completed orders during 2022?",
+    "topic": "Stretch questions",
+    "sql": "SELECT count(*) FROM (SELECT customer_id FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE ordered_on LIKE '2022-%' AND status='completed' AND category IN ('Electronics','Apparel') GROUP BY customer_id HAVING count(distinct category)=2);"
+  },
+  {
+    "id": "v3-052",
+    "question": "Across all the completed orders in Q3 2024, how many had exactly three distinct products?",
+    "topic": "Stretch questions",
+    "sql": "SELECT count(*) FROM (SELECT order_id FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on BETWEEN '2024-07-01' AND '2024-09-30' GROUP BY order_id HAVING count(*)=3);"
+  },
+  {
+    "id": "v3-053",
+    "question": "Which cities in Ohio had sales in 2024 but no sales in 2025? Alphabetical order please.",
+    "topic": "Stretch questions",
+    "sql": "SELECT city FROM customers JOIN orders USING(customer_id) WHERE status='completed' AND state='OH' AND ordered_on LIKE '2024-%' EXCEPT SELECT city FROM customers JOIN orders USING(customer_id) WHERE status='completed' AND state='OH' AND ordered_on LIKE '2025-%' ORDER BY 1;"
+  },
+  {
+    "id": "v3-054",
+    "question": "Count the dates when completed sales exceeded $4200 in 2023.",
+    "topic": "Stretch questions",
+    "sql": "SELECT count(*) FROM (SELECT ordered_on FROM orders JOIN order_items USING(order_id) WHERE status='completed' AND ordered_on LIKE '2023-%' GROUP BY ordered_on HAVING sum(quantity*unit_price_cents)>420000);"
+  },
+  {
+    "id": "v3-055",
+    "question": "Among all customers whose first completed purchase happened in 2023, how many ordered again in 2024?",
+    "topic": "Stretch questions",
+    "sql": "SELECT count(*) FROM (SELECT customer_id FROM orders WHERE status='completed' GROUP BY customer_id HAVING min(ordered_on) LIKE '2023-%' AND max(ordered_on LIKE '2024-%')=1);"
+  },
+  {
+    "id": "v3-056",
+    "question": "Which names of products sold exactly one unit in January 2025? Alphabetize them.",
+    "topic": "Stretch questions",
+    "sql": "SELECT name FROM products JOIN order_items USING(product_id) JOIN orders USING(order_id) WHERE status='completed' AND ordered_on LIKE '2025-01-%' GROUP BY name HAVING sum(quantity)=1 ORDER BY 1;"
+  },
+  {
+    "id": "v3-057",
+    "question": "How many buyers had two or more orders completed on a single day in 2025? Deduplicate the buyers.",
+    "topic": "Stretch questions",
+    "sql": "SELECT count(distinct customer_id) FROM (SELECT customer_id,ordered_on FROM orders WHERE ordered_on LIKE '2025-%' AND status='completed' GROUP BY customer_id,ordered_on HAVING count(*)>=2);"
+  },
+  {
+    "id": "v3-058",
+    "question": "How many completed orders during May 2024 included products from at least two different categories?",
+    "topic": "Stretch questions",
+    "sql": "SELECT count(*) FROM (SELECT order_id FROM orders JOIN order_items USING(order_id) JOIN products USING(product_id) WHERE status='completed' AND ordered_on LIKE '2024-05-%' GROUP BY order_id HAVING count(distinct category)>=2);"
+  },
+  {
+    "id": "v3-059",
+    "question": "What was the average amount paid per unit of Grid Notebook sold in 2022? Use a weighted average and round to cents.",
+    "topic": "Stretch questions",
+    "sql": "SELECT round(sum(quantity*unit_price_cents)*1./sum(quantity)/100,2) FROM products JOIN order_items USING(product_id) JOIN orders USING(order_id) WHERE name='Grid Notebook' AND status='completed' AND ordered_on LIKE '2022-%';"
+  },
+  {
+    "id": "v3-060",
+    "question": "For Miami, Florida, show the name and annual spend in 2025 of the highest-spending customer. Use alphabetical order to break ties.",
+    "topic": "Stretch questions",
+    "sql": "SELECT name,sum(quantity*unit_price_cents)/100. FROM customers JOIN orders USING(customer_id) JOIN order_items USING(order_id) WHERE city='Miami' AND state='FL' AND status='completed' AND ordered_on LIKE '2025-%' GROUP BY customer_id ORDER BY 2 DESC,1 LIMIT 1;"
+  }
+]

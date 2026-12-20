@@ -1,0 +1,602 @@
+[
+  {
+    "id": "ai-001",
+    "topic": "Catalog",
+    "question": "I'm budgeting for a desk lamp. What's the list price in dollars of the plain Desk Lamp?",
+    "sql": "SELECT price_cents / 100.0 AS price_usd FROM products WHERE name = 'Desk Lamp';"
+  },
+  {
+    "id": "ai-002",
+    "topic": "Catalog",
+    "question": "I have less than $4.25 to spend on a drink. Which Drinks products fit? Just give me the names alphabetically.",
+    "sql": "SELECT name FROM products WHERE category = 'Drinks' AND price_cents < 425 ORDER BY name;"
+  },
+  {
+    "id": "ai-003",
+    "topic": "Catalog",
+    "question": "How many Office items have a list price of at least $30?",
+    "sql": "SELECT COUNT(*) AS item_count FROM products WHERE category = 'Office' AND price_cents >= 3000;"
+  },
+  {
+    "id": "ai-004",
+    "topic": "Catalog",
+    "question": "Which three Audio products cost the most at list price? Include prices and break ties alphabetically.",
+    "sql": "SELECT name, price_cents / 100.0 AS price_usd FROM products WHERE category = 'Audio' ORDER BY price_cents DESC, name LIMIT 3;"
+  },
+  {
+    "id": "ai-005",
+    "topic": "Catalog",
+    "question": "What category is the item named Chef's Knife in?",
+    "sql": "SELECT category FROM products WHERE name = 'Chef''s Knife';"
+  },
+  {
+    "id": "ai-006",
+    "topic": "Catalog",
+    "question": "List every version of the Grid Notebook, including the original, with its price in dollars. Cheapest first, then by name.",
+    "sql": "SELECT name, price_cents / 100.0 AS price_usd FROM products WHERE name LIKE '%Grid Notebook' ORDER BY price_cents, name;"
+  },
+  {
+    "id": "ai-007",
+    "topic": "Catalog",
+    "question": "Can I get the lowest and highest list prices for the Kitchen section in dollars?",
+    "sql": "SELECT MIN(price_cents) / 100.0 AS low_usd, MAX(price_cents) / 100.0 AS high_usd FROM products WHERE category='Kitchen';"
+  },
+  {
+    "id": "ai-008",
+    "topic": "Catalog",
+    "question": "Show the names of Accessories between $10 and $18 inclusive, sorted A to Z.",
+    "sql": "SELECT name FROM products WHERE category = 'Accessories' AND price_cents BETWEEN 1000 AND 1800 ORDER BY name;"
+  },
+  {
+    "id": "ai-009",
+    "topic": "Catalog",
+    "question": "How many distinct list prices are there in Stationery?",
+    "sql": "SELECT COUNT(DISTINCT price_cents) AS price_count FROM products WHERE category='Stationery';"
+  },
+  {
+    "id": "ai-010",
+    "topic": "Catalog",
+    "question": "If I buy one of each Garden product at list price, how much is that in dollars?",
+    "sql": "SELECT SUM(price_cents) / 100.0 AS total_usd FROM products WHERE category='Garden';"
+  },
+  {
+    "id": "ai-011",
+    "topic": "Order details",
+    "question": "Who placed order 6207, on what date, and what's its status?",
+    "sql": "SELECT c.name, o.ordered_on, o.status FROM customers c JOIN orders o USING (customer_id) WHERE o.order_id = 6207;"
+  },
+  {
+    "id": "ai-012",
+    "topic": "Order details",
+    "question": "What was the dollar total on receipt 5600 after multiplying each price by its quantity?",
+    "sql": "SELECT SUM(quantity * unit_price_cents) / 100.0 AS total_usd FROM order_items WHERE order_id = 5600;"
+  },
+  {
+    "id": "ai-013",
+    "topic": "Order details",
+    "question": "Pull up order 4402 for me. In product ID order, show each item's name, quantity and unit price in dollars.",
+    "sql": "SELECT p.name, i.quantity, i.unit_price_cents / 100.0 AS unit_price_usd FROM order_items i JOIN products p USING (product_id) WHERE i.order_id = 4402 ORDER BY p.product_id;"
+  },
+  {
+    "id": "ai-014",
+    "topic": "Order details",
+    "question": "Is order 52 still pending? Just show the current status.",
+    "sql": "SELECT status FROM orders WHERE order_id = 52;"
+  },
+  {
+    "id": "ai-015",
+    "topic": "Order details",
+    "question": "How many individual units were in order 415, including multiple copies of one product?",
+    "sql": "SELECT SUM(quantity) AS units FROM order_items WHERE order_id = 415;"
+  },
+  {
+    "id": "ai-016",
+    "topic": "Order details",
+    "question": "Which city and state does the person who placed order 121 live in?",
+    "sql": "SELECT c.city, c.state FROM orders o JOIN customers c USING (customer_id) WHERE o.order_id=121;"
+  },
+  {
+    "id": "ai-017",
+    "topic": "Order details",
+    "question": "On order 1109, what was the extended dollar amount for each product? Show name and line total, highest first, then by name.",
+    "sql": "SELECT p.name, i.quantity*i.unit_price_cents/100.0 AS line_usd FROM order_items i JOIN products p USING (product_id) WHERE i.order_id=1109 ORDER BY line_usd DESC,p.name;"
+  },
+  {
+    "id": "ai-018",
+    "topic": "Order details",
+    "question": "How many different products appear on receipt 8134?",
+    "sql": "SELECT COUNT(DISTINCT product_id) AS products FROM order_items WHERE order_id=8134;"
+  },
+  {
+    "id": "ai-019",
+    "topic": "Order details",
+    "question": "For orders 80, 805 and 9489, list the order number and its status in numerical order.",
+    "sql": "SELECT order_id, status FROM orders WHERE order_id IN (80,805,9489) ORDER BY order_id;"
+  },
+  {
+    "id": "ai-020",
+    "topic": "Order details",
+    "question": "How much was one Willow Keyboard on order 6207, in dollars?",
+    "sql": "SELECT i.unit_price_cents / 100.0 AS unit_price_usd FROM order_items i JOIN products p USING (product_id) WHERE i.order_id=6207 AND p.name='Willow Keyboard';"
+  },
+  {
+    "id": "ai-021",
+    "topic": "Order activity",
+    "question": "How many orders did we receive on leap day 2024, counting every status?",
+    "sql": "SELECT COUNT(*) AS orders FROM orders WHERE ordered_on='2024-02-29';"
+  },
+  {
+    "id": "ai-022",
+    "topic": "Order activity",
+    "question": "For the week of December 23 through 29, 2024, how many orders ended up cancelled?",
+    "sql": "SELECT COUNT(*) AS order_count FROM orders WHERE status='cancelled' AND ordered_on >= '2024-12-23' AND ordered_on < '2024-12-30';"
+  },
+  {
+    "id": "ai-023",
+    "topic": "Order activity",
+    "question": "Take orders placed in May and June of 2023. How many still show pending?",
+    "sql": "SELECT COUNT(*) AS order_count FROM orders WHERE status='pending' AND ordered_on >= '2023-05-01' AND ordered_on < '2023-07-01';"
+  },
+  {
+    "id": "ai-024",
+    "topic": "Order activity",
+    "question": "What was the busiest date in 2022 for completed orders? Include the count and choose the earliest date if tied.",
+    "sql": "SELECT ordered_on, COUNT(*) AS orders FROM orders WHERE status='completed' AND ordered_on LIKE '2022-%' GROUP BY ordered_on ORDER BY orders DESC, ordered_on LIMIT 1;"
+  },
+  {
+    "id": "ai-025",
+    "topic": "Order activity",
+    "question": "Break down orders placed November 28 through 30, 2025 by status. Alphabetize the statuses and show counts for the ones we saw.",
+    "sql": "SELECT status, COUNT(*) AS order_count FROM orders WHERE ordered_on BETWEEN '2025-11-28' AND '2025-11-30' GROUP BY status ORDER BY status;"
+  },
+  {
+    "id": "ai-026",
+    "topic": "Order activity",
+    "question": "How many distinct people put in at least one order in the first quarter of 2024, even if it was cancelled or pending?",
+    "sql": "SELECT COUNT(DISTINCT customer_id) AS people FROM orders WHERE ordered_on>='2024-01-01' AND ordered_on<'2024-04-01';"
+  },
+  {
+    "id": "ai-027",
+    "topic": "Order activity",
+    "question": "Show the monthly number of completed orders for the second half of 2025, starting with July. Use YYYY-MM.",
+    "sql": "SELECT strftime('%Y-%m',ordered_on) AS month, COUNT(*) AS completed FROM orders WHERE status='completed' AND ordered_on>='2025-07-01' AND ordered_on<'2026-01-01' GROUP BY month ORDER BY month;"
+  },
+  {
+    "id": "ai-028",
+    "topic": "Order activity",
+    "question": "In 2023, what percentage of all orders were cancelled? Round to two decimal places.",
+    "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) / COUNT(*),2) AS percent_cancelled FROM orders WHERE ordered_on LIKE '2023-%';"
+  },
+  {
+    "id": "ai-029",
+    "topic": "Order activity",
+    "question": "Give me the IDs and dates of the five oldest orders still pending. Use the lower ID first for the same date.",
+    "sql": "SELECT order_id,ordered_on FROM orders WHERE status='pending' ORDER BY ordered_on,order_id LIMIT 5;"
+  },
+  {
+    "id": "ai-030",
+    "topic": "Order activity",
+    "question": "Of orders placed on a Saturday or Sunday in 2024, how many were completed?",
+    "sql": "SELECT COUNT(*) AS weekend_orders FROM orders WHERE ordered_on LIKE '2024-%' AND status='completed' AND strftime('%w',ordered_on) IN ('0','6');"
+  },
+  {
+    "id": "ai-031",
+    "topic": "Customer history",
+    "question": "What did Kiran Lewis spend on completed orders in 2024, in dollars?",
+    "sql": "SELECT COALESCE(SUM(i.quantity * i.unit_price_cents), 0) / 100.0 AS spend_usd FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) WHERE c.name='Kiran Lewis' AND o.status='completed' AND o.ordered_on >= '2024-01-01' AND o.ordered_on < '2025-01-01';"
+  },
+  {
+    "id": "ai-032",
+    "topic": "Customer history",
+    "question": "When was the first time that Zoe Ali placed an order that was completed?",
+    "sql": "SELECT MIN(o.ordered_on) AS first_purchase FROM customers c JOIN orders o USING(customer_id) WHERE c.name='Zoe Ali' AND o.status='completed';"
+  },
+  {
+    "id": "ai-033",
+    "topic": "Customer history",
+    "question": "Could you pull Jo Rai's pending order numbers and dates, sorted by order number?",
+    "sql": "SELECT o.order_id, o.ordered_on FROM customers c JOIN orders o USING (customer_id) WHERE c.name = 'Jo Rai' AND o.status = 'pending' ORDER BY o.order_id;"
+  },
+  {
+    "id": "ai-034",
+    "topic": "Customer history",
+    "question": "How many separate products did Emma Wang buy in 2023? Count the same product only once.",
+    "sql": "SELECT COUNT(DISTINCT i.product_id) AS product_count FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) WHERE c.name='Emma Wang' AND o.status='completed' AND o.ordered_on LIKE '2023-%';"
+  },
+  {
+    "id": "ai-035",
+    "topic": "Customer history",
+    "question": "For Sita O'Neil's last completed purchase, give me the order ID and date. Use the higher ID to settle a tie.",
+    "sql": "SELECT o.order_id,o.ordered_on FROM customers c JOIN orders o USING(customer_id) WHERE c.name='Sita O''Neil' AND o.status='completed' ORDER BY o.ordered_on DESC,o.order_id DESC LIMIT 1;"
+  },
+  {
+    "id": "ai-036",
+    "topic": "Customer history",
+    "question": "How many orders did Isla Murphy have in each status? Show the status and count, sorted by status.",
+    "sql": "SELECT o.status, COUNT(*) AS orders FROM customers c JOIN orders o USING(customer_id) WHERE c.name='Isla Murphy' GROUP BY o.status ORDER BY o.status;"
+  },
+  {
+    "id": "ai-037",
+    "topic": "Customer history",
+    "question": "Which categories did Andy Baker purchase from in 2024? Give me one row per category, alphabetically.",
+    "sql": "SELECT DISTINCT p.category FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) JOIN products p USING(product_id) WHERE c.name='Andy Baker' AND o.status='completed' AND o.ordered_on LIKE '2024-%' ORDER BY p.category;"
+  },
+  {
+    "id": "ai-038",
+    "topic": "Customer history",
+    "question": "How many Cold Brew units did Leah Patel buy in March 2025?",
+    "sql": "SELECT SUM(i.quantity) AS units FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) JOIN products p USING(product_id) WHERE c.name='Leah Patel' AND o.status='completed' AND o.ordered_on LIKE '2025-03-%' AND p.name='Cold Brew';"
+  },
+  {
+    "id": "ai-039",
+    "topic": "Customer history",
+    "question": "Show Tara Patel's three most expensive completed orders, with the order number and dollar amount. Use the smaller order number on ties.",
+    "sql": "SELECT o.order_id,SUM(i.quantity * i.unit_price_cents)/100.0 AS total_usd FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) WHERE c.name='Tara Patel' AND o.status='completed' GROUP BY o.order_id ORDER BY total_usd DESC,o.order_id LIMIT 3;"
+  },
+  {
+    "id": "ai-040",
+    "topic": "Customer history",
+    "question": "What's the total number of units Asha Singh purchased during 2023, across all products?",
+    "sql": "SELECT SUM(i.quantity) AS units FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) WHERE c.name='Asha Singh' AND o.status='completed' AND o.ordered_on LIKE '2023-%';"
+  },
+  {
+    "id": "ai-041",
+    "topic": "Local markets",
+    "question": "How many customers in our directory live in Jonesboro, Arkansas, whether they bought anything or not?",
+    "sql": "SELECT COUNT(*) AS customers FROM customers WHERE city='Jonesboro' AND state='AR';"
+  },
+  {
+    "id": "ai-042",
+    "topic": "Local markets",
+    "question": "How many completed orders came from Bloomington, Indiana during the last quarter of 2025?",
+    "sql": "SELECT COUNT(*) AS order_count FROM customers c JOIN orders o USING (customer_id) WHERE c.city='Bloomington' AND c.state='IN' AND o.status='completed' AND o.ordered_on >= '2025-10-01' AND o.ordered_on < '2026-01-01';"
+  },
+  {
+    "id": "ai-043",
+    "topic": "Local markets",
+    "question": "From January through June of 2024, how many unique paying customers did each Indiana city have? Give city then count in city order and skip zeroes.",
+    "sql": "SELECT c.city, COUNT(DISTINCT c.customer_id) AS customers FROM customers c JOIN orders o USING(customer_id) WHERE c.state='IN' AND o.status='completed' AND o.ordered_on>='2024-01-01' AND o.ordered_on<'2024-07-01' GROUP BY c.city ORDER BY c.city;"
+  },
+  {
+    "id": "ai-044",
+    "topic": "Local markets",
+    "question": "I need an alphabetical list of names in Indianapolis, Indiana who haven't had a single completed order.",
+    "sql": "SELECT c.name FROM customers c WHERE c.city='Indianapolis' AND c.state='IN' AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='completed') ORDER BY c.name;"
+  },
+  {
+    "id": "ai-045",
+    "topic": "Local markets",
+    "question": "What did Arkansas residents spend on Kitchen items in 2024? Give me the total in dollars.",
+    "sql": "SELECT COALESCE(SUM(i.quantity*i.unit_price_cents),0)/100.0 AS revenue_usd FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) JOIN products p USING(product_id) WHERE c.state='AR' AND p.category='Kitchen' AND o.status='completed' AND o.ordered_on>='2024-01-01' AND o.ordered_on<'2025-01-01';"
+  },
+  {
+    "id": "ai-046",
+    "topic": "Local markets",
+    "question": "Which four states have the most registered customers? Show state code and headcount. Break ties by state code.",
+    "sql": "SELECT state, COUNT(*) AS customers FROM customers GROUP BY state ORDER BY customers DESC, state LIMIT 4;"
+  },
+  {
+    "id": "ai-047",
+    "topic": "Local markets",
+    "question": "For buyers in Chicago, Illinois, list the dates and IDs of their six most recent completed orders. If the dates match, put the higher ID first.",
+    "sql": "SELECT o.ordered_on,o.order_id FROM customers c JOIN orders o USING(customer_id) WHERE c.city='Chicago' AND c.state='IL' AND o.status='completed' ORDER BY o.ordered_on DESC,o.order_id DESC LIMIT 6;"
+  },
+  {
+    "id": "ai-048",
+    "topic": "Local markets",
+    "question": "Show the five biggest spenders in Texas for 2025. Give customer ID, name and dollar spend, in descending order of spend.",
+    "sql": "SELECT c.customer_id, c.name, SUM(i.quantity*i.unit_price_cents)/100.0 AS spend_usd FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) WHERE c.state = 'TX' AND o.status='completed' AND o.ordered_on>='2025-01-01' AND o.ordered_on<'2026-01-01' GROUP BY c.customer_id,c.name ORDER BY spend_usd DESC,c.customer_id LIMIT 5;"
+  },
+  {
+    "id": "ai-049",
+    "topic": "Local markets",
+    "question": "How many Evansville, Indiana shoppers had a cancellation in 2025? Count a shopper only once.",
+    "sql": "SELECT COUNT(DISTINCT o.customer_id) AS customers FROM orders o JOIN customers c USING(customer_id) WHERE c.city='Evansville' AND c.state='IN' AND o.status='cancelled' AND o.ordered_on LIKE '2025-%';"
+  },
+  {
+    "id": "ai-050",
+    "topic": "Local markets",
+    "question": "Rank the Arkansas cities with sales in 2023 by revenue. Include the city and dollar amount, largest first, then alphabetical.",
+    "sql": "SELECT c.city,SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) WHERE c.state='AR' AND o.status='completed' AND o.ordered_on LIKE '2023-%' GROUP BY c.city ORDER BY revenue_usd DESC, c.city;"
+  },
+  {
+    "id": "ai-051",
+    "topic": "Product demand",
+    "question": "How many people bought a Canvas Tote in September 2025? Don't count anyone twice.",
+    "sql": "SELECT COUNT(DISTINCT o.customer_id) AS customers FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Canvas Tote' AND o.status='completed' AND o.ordered_on >= '2025-09-01' AND o.ordered_on < '2025-10-01';"
+  },
+  {
+    "id": "ai-052",
+    "topic": "Product demand",
+    "question": "How many Green Tea units went out in 2023 in completed orders?",
+    "sql": "SELECT COALESCE(SUM(i.quantity),0) AS units FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Green Tea' AND o.status='completed' AND o.ordered_on >= '2023-01-01' AND o.ordered_on < '2024-01-01';"
+  },
+  {
+    "id": "ai-053",
+    "topic": "Product demand",
+    "question": "What were the lowest and highest prices people actually paid per Office Chair in 2024, in dollars?",
+    "sql": "SELECT MIN(i.unit_price_cents)/100.0 AS lowest_usd, MAX(i.unit_price_cents)/100.0 AS highest_usd FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Office Chair' AND o.status='completed' AND o.ordered_on>='2024-01-01' AND o.ordered_on<'2025-01-01';"
+  },
+  {
+    "id": "ai-054",
+    "topic": "Product demand",
+    "question": "Show 2025 Gel Pen Set sales in units by state, ordered by state code. Skip states that didn't buy any.",
+    "sql": "SELECT c.state, SUM(i.quantity) AS units FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Gel Pen Set' AND o.status='completed' AND o.ordered_on >= '2025-01-01' AND o.ordered_on < '2026-01-01' GROUP BY c.state ORDER BY c.state;"
+  },
+  {
+    "id": "ai-055",
+    "topic": "Product demand",
+    "question": "How many completed orders included at least two of the item called Sketchbook?",
+    "sql": "SELECT COUNT(DISTINCT o.order_id) AS orders FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Sketchbook' AND o.status='completed' AND i.quantity>=2;"
+  },
+  {
+    "id": "ai-056",
+    "topic": "Product demand",
+    "question": "What date did we first sell a River Desk Lamp?",
+    "sql": "SELECT MIN(o.ordered_on) AS first_sale FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='River Desk Lamp' AND o.status='completed';"
+  },
+  {
+    "id": "ai-057",
+    "topic": "Product demand",
+    "question": "How much revenue did Chef's Knife generate in 2025, in dollars?",
+    "sql": "SELECT SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Chef''s Knife' AND o.status='completed' AND o.ordered_on LIKE '2025-%';"
+  },
+  {
+    "id": "ai-058",
+    "topic": "Product demand",
+    "question": "Across the whole store history, how many states are home to someone who bought a Resistance Band?",
+    "sql": "SELECT COUNT(DISTINCT c.state) AS states FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Resistance Band' AND o.status='completed';"
+  },
+  {
+    "id": "ai-059",
+    "topic": "Product demand",
+    "question": "For 2022, give me the number of orders, individual units and distinct buyers for the Leather Wallet. Use completed orders only.",
+    "sql": "SELECT COUNT(DISTINCT o.order_id) AS orders,SUM(i.quantity) AS units,COUNT(DISTINCT o.customer_id) AS buyers FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Leather Wallet' AND o.status='completed' AND o.ordered_on LIKE '2022-%';"
+  },
+  {
+    "id": "ai-060",
+    "topic": "Product demand",
+    "question": "On average, how much did we get per unit of Cold Brew sold in 2024? Weight by units and round to cents.",
+    "sql": "SELECT ROUND(SUM(i.quantity*i.unit_price_cents)/100.0/SUM(i.quantity),2) AS unit_usd FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.name='Cold Brew' AND o.status='completed' AND o.ordered_on LIKE '2024-%';"
+  },
+  {
+    "id": "ai-061",
+    "topic": "Sales trends",
+    "question": "What's the dollar revenue for the first fourteen days of 2025?",
+    "sql": "SELECT SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on>='2025-01-01' AND o.ordered_on<'2025-01-15';"
+  },
+  {
+    "id": "ai-062",
+    "topic": "Sales trends",
+    "question": "For March and April of 2024 taken together, what was the average dollar value of a completed order, rounded to cents?",
+    "sql": "SELECT ROUND(AVG(order_cents)/100.0,2) AS average_usd FROM (SELECT SUM(i.quantity*i.unit_price_cents) AS order_cents FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on >= '2024-03-01' AND o.ordered_on < '2024-05-01' GROUP BY o.order_id);"
+  },
+  {
+    "id": "ai-063",
+    "topic": "Sales trends",
+    "question": "During November 2023, how many completed baskets cost more than $117.50?",
+    "sql": "SELECT COUNT(*) AS order_count FROM (SELECT o.order_id FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on >= '2023-11-01' AND o.ordered_on < '2023-12-01' GROUP BY o.order_id HAVING SUM(i.quantity*i.unit_price_cents)>11750);"
+  },
+  {
+    "id": "ai-064",
+    "topic": "Sales trends",
+    "question": "Put monthly sales dollars from October 2023 through March 2024 in chronological order, using YYYY-MM.",
+    "sql": "SELECT strftime('%Y-%m',o.ordered_on) AS month,SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on>='2023-10-01' AND o.ordered_on<'2024-04-01' GROUP BY month ORDER BY month;"
+  },
+  {
+    "id": "ai-065",
+    "topic": "Sales trends",
+    "question": "Which five dates in 2025 brought in the most Fitness revenue? List dates and sales dollars starting with the highest.",
+    "sql": "SELECT o.ordered_on, SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.category='Fitness' AND o.status='completed' AND o.ordered_on>='2025-01-01' AND o.ordered_on<'2026-01-01' GROUP BY o.ordered_on ORDER BY revenue_usd DESC,o.ordered_on LIMIT 5;"
+  },
+  {
+    "id": "ai-066",
+    "topic": "Sales trends",
+    "question": "Give me one sales total in dollars per calendar year, starting with the earliest year on file.",
+    "sql": "SELECT substr(o.ordered_on,1,4) AS year, SUM(i.quantity*i.unit_price_cents)/100.0 AS sales_usd FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' GROUP BY year ORDER BY year;"
+  },
+  {
+    "id": "ai-067",
+    "topic": "Sales trends",
+    "question": "How much did December sales change from 2023 to 2024? Give a single dollar figure for 2024 minus 2023.",
+    "sql": "SELECT SUM(CASE WHEN o.ordered_on LIKE '2024-12-%' THEN i.quantity*i.unit_price_cents ELSE -i.quantity*i.unit_price_cents END)/100.0 AS change_usd FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND substr(o.ordered_on,1,7) IN ('2023-12','2024-12');"
+  },
+  {
+    "id": "ai-068",
+    "topic": "Sales trends",
+    "question": "What percentage of 2025 sales dollars came from Electronics? Round to two decimals.",
+    "sql": "SELECT ROUND(100.0*SUM(CASE WHEN p.category='Electronics' THEN i.quantity*i.unit_price_cents ELSE 0 END)/SUM(i.quantity*i.unit_price_cents),2) AS pct FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on LIKE '2025-%';"
+  },
+  {
+    "id": "ai-069",
+    "topic": "Sales trends",
+    "question": "Which month of 2022 had the smallest amount of sales revenue? Return YYYY-MM and dollars, using the earliest month if there's a tie.",
+    "sql": "SELECT strftime('%Y-%m',o.ordered_on) AS month,SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on LIKE '2022-%' GROUP BY month ORDER BY revenue_usd,month LIMIT 1;"
+  },
+  {
+    "id": "ai-070",
+    "topic": "Sales trends",
+    "question": "How much revenue did Indiana shoppers generate in the Drinks category in the second half of 2024?",
+    "sql": "SELECT COALESCE(SUM(i.quantity*i.unit_price_cents),0)/100.0 AS revenue_usd FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='IN' AND p.category='Drinks' AND o.status='completed' AND o.ordered_on>='2024-07-01' AND o.ordered_on<'2025-01-01';"
+  },
+  {
+    "id": "ai-071",
+    "topic": "Product rankings",
+    "question": "Which product topped the store by units across November and December 2024 combined? Give its name and count.",
+    "sql": "SELECT p.name,SUM(i.quantity) AS total FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on>='2024-11-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 1;"
+  },
+  {
+    "id": "ai-072",
+    "topic": "Product rankings",
+    "question": "Which product topped the store by orders across November and December 2024 combined? Give its name and count.",
+    "sql": "SELECT p.name,COUNT(DISTINCT o.order_id) AS total FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on>='2024-11-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 1;"
+  },
+  {
+    "id": "ai-073",
+    "topic": "Product rankings",
+    "question": "Which product topped the store by customers across November and December 2024 combined? Give its name and count.",
+    "sql": "SELECT p.name,COUNT(DISTINCT o.customer_id) AS total FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on>='2024-11-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 1;"
+  },
+  {
+    "id": "ai-074",
+    "topic": "Product rankings",
+    "question": "For Indiana shoppers from July 2023 through December 2024, show the top four products by units with their counts.",
+    "sql": "SELECT p.name,SUM(i.quantity) AS total FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='IN' AND o.status='completed' AND o.ordered_on>='2023-07-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 4;"
+  },
+  {
+    "id": "ai-075",
+    "topic": "Product rankings",
+    "question": "For Indiana shoppers from July 2023 through December 2024, show the top four products by orders with their counts.",
+    "sql": "SELECT p.name,COUNT(DISTINCT o.order_id) AS total FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='IN' AND o.status='completed' AND o.ordered_on>='2023-07-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 4;"
+  },
+  {
+    "id": "ai-076",
+    "topic": "Product rankings",
+    "question": "For Indiana shoppers from July 2023 through December 2024, show the top four products by customers with their counts.",
+    "sql": "SELECT p.name,COUNT(DISTINCT o.customer_id) AS total FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='IN' AND o.status='completed' AND o.ordered_on>='2023-07-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 4;"
+  },
+  {
+    "id": "ai-077",
+    "topic": "Product rankings",
+    "question": "Rank the three leading products by units for Arkansas residents across 2022 and 2023. Include names and totals.",
+    "sql": "SELECT p.name,SUM(i.quantity) AS total FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='AR' AND o.status='completed' AND o.ordered_on>='2022-01-01' AND o.ordered_on<'2024-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 3;"
+  },
+  {
+    "id": "ai-078",
+    "topic": "Product rankings",
+    "question": "Rank the three leading products by orders for Arkansas residents across 2022 and 2023. Include names and totals.",
+    "sql": "SELECT p.name,COUNT(DISTINCT o.order_id) AS total FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='AR' AND o.status='completed' AND o.ordered_on>='2022-01-01' AND o.ordered_on<'2024-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 3;"
+  },
+  {
+    "id": "ai-079",
+    "topic": "Product rankings",
+    "question": "Rank the three leading products by customers for Arkansas residents across 2022 and 2023. Include names and totals.",
+    "sql": "SELECT p.name,COUNT(DISTINCT o.customer_id) AS total FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE c.state='AR' AND o.status='completed' AND o.ordered_on>='2022-01-01' AND o.ordered_on<'2024-01-01' GROUP BY p.product_id,p.name ORDER BY total DESC,p.product_id LIMIT 3;"
+  },
+  {
+    "id": "ai-080",
+    "topic": "Product rankings",
+    "question": "Across 2024, what were the top six Kitchen products by sales dollars? Show name and revenue in descending order.",
+    "sql": "SELECT p.name, SUM(i.quantity*i.unit_price_cents)/100.0 AS revenue_usd FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE p.category='Kitchen' AND o.status='completed' AND o.ordered_on>='2024-01-01' AND o.ordered_on<'2025-01-01' GROUP BY p.product_id,p.name ORDER BY revenue_usd DESC,p.product_id LIMIT 6;"
+  },
+  {
+    "id": "ai-081",
+    "topic": "Baskets and discounts",
+    "question": "Compared with today's catalog prices, how many dollars did the buyer save on all items in order 415?",
+    "sql": "SELECT SUM(i.quantity*(p.price_cents-i.unit_price_cents))/100.0 AS savings_usd FROM order_items i JOIN products p USING(product_id) WHERE i.order_id=415;"
+  },
+  {
+    "id": "ai-082",
+    "topic": "Baskets and discounts",
+    "question": "In 2024, how many completed orders contained at least one item sold below list price?",
+    "sql": "SELECT COUNT(DISTINCT o.order_id) AS orders FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on LIKE '2024-%' AND i.unit_price_cents<p.price_cents;"
+  },
+  {
+    "id": "ai-083",
+    "topic": "Baskets and discounts",
+    "question": "How many paid orders in 2023 had only one product but more than one unit?",
+    "sql": "SELECT COUNT(*) AS orders FROM (SELECT o.order_id FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on LIKE '2023-%' GROUP BY o.order_id HAVING COUNT(DISTINCT i.product_id)=1 AND SUM(i.quantity)>1);"
+  },
+  {
+    "id": "ai-084",
+    "topic": "Baskets and discounts",
+    "question": "For June 2025, how many completed baskets included products from at least three categories?",
+    "sql": "SELECT COUNT(*) AS baskets FROM (SELECT o.order_id FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on LIKE '2025-06-%' GROUP BY o.order_id HAVING COUNT(DISTINCT p.category)>=3);"
+  },
+  {
+    "id": "ai-085",
+    "topic": "Baskets and discounts",
+    "question": "Across 2022, what was the largest number of individual units in one completed order?",
+    "sql": "SELECT MAX(units) AS max_units FROM (SELECT SUM(i.quantity) AS units FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on LIKE '2022-%' GROUP BY o.order_id);"
+  },
+  {
+    "id": "ai-086",
+    "topic": "Baskets and discounts",
+    "question": "How many units from the Audio section sold below list price in 2025?",
+    "sql": "SELECT SUM(i.quantity) AS discounted_units FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND p.category='Audio' AND i.unit_price_cents<p.price_cents AND o.ordered_on LIKE '2025-%';"
+  },
+  {
+    "id": "ai-087",
+    "topic": "Baskets and discounts",
+    "question": "Where did shoppers save the most against list prices in 2023? Give the three highest categories with their total dollar savings, breaking ties alphabetically.",
+    "sql": "SELECT p.category,SUM(i.quantity*(p.price_cents-i.unit_price_cents))/100.0 AS savings_usd FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND o.ordered_on LIKE '2023-%' GROUP BY p.category ORDER BY savings_usd DESC,p.category LIMIT 3;"
+  },
+  {
+    "id": "ai-088",
+    "topic": "Baskets and discounts",
+    "question": "How many completed orders included both a Drinks product and a Stationery product?",
+    "sql": "SELECT COUNT(*) AS orders FROM (SELECT o.order_id FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND p.category IN ('Drinks','Stationery') GROUP BY o.order_id HAVING COUNT(DISTINCT p.category)=2);"
+  },
+  {
+    "id": "ai-089",
+    "topic": "Baskets and discounts",
+    "question": "For each basket size measured in different products, list the size and number of completed orders in 2024. Start with the smallest size.",
+    "sql": "SELECT size,COUNT(*) AS orders FROM (SELECT COUNT(DISTINCT i.product_id) AS size FROM orders o JOIN order_items i USING (order_id) WHERE o.status='completed' AND o.ordered_on LIKE '2024-%' GROUP BY o.order_id) GROUP BY size ORDER BY size;"
+  },
+  {
+    "id": "ai-090",
+    "topic": "Baskets and discounts",
+    "question": "What percentage of completed orders in 2025 sold entirely at list price? Round the percentage to two decimals.",
+    "sql": "SELECT ROUND(100.0*AVG(CASE WHEN NOT EXISTS (SELECT 1 FROM order_items i JOIN products p USING(product_id) WHERE i.order_id=o.order_id AND i.unit_price_cents<>p.price_cents) THEN 1 ELSE 0 END),2) AS full_price_pct FROM orders o WHERE o.status='completed' AND o.ordered_on LIKE '2025-%';"
+  },
+  {
+    "id": "ai-091",
+    "topic": "Repeat customers",
+    "question": "How many people completed at least one order in both 2024 and 2025?",
+    "sql": "SELECT COUNT(*) AS customers FROM (SELECT customer_id FROM orders WHERE status='completed' AND ordered_on>='2024-01-01' AND ordered_on<'2026-01-01' GROUP BY customer_id HAVING COUNT(DISTINCT substr(ordered_on,1,4))=2);"
+  },
+  {
+    "id": "ai-092",
+    "topic": "Repeat customers",
+    "question": "How many registered customers have never placed an order of any status?",
+    "sql": "SELECT COUNT(*) AS customers FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id);"
+  },
+  {
+    "id": "ai-093",
+    "topic": "Repeat customers",
+    "question": "How many customers made their first completed purchase in 2025?",
+    "sql": "SELECT COUNT(*) AS customers FROM (SELECT customer_id FROM orders WHERE status='completed' GROUP BY customer_id HAVING MIN(ordered_on)>='2025-01-01' AND MIN(ordered_on)<'2026-01-01');"
+  },
+  {
+    "id": "ai-094",
+    "topic": "Repeat customers",
+    "question": "How many buyers from 2023 didn't buy again in 2024? Only completed orders count in either year.",
+    "sql": "SELECT COUNT(DISTINCT o.customer_id) AS customers FROM orders o WHERE o.status='completed' AND o.ordered_on LIKE '2023-%' AND NOT EXISTS (SELECT 1 FROM orders n WHERE n.customer_id=o.customer_id AND n.status='completed' AND n.ordered_on LIKE '2024-%');"
+  },
+  {
+    "id": "ai-095",
+    "topic": "Repeat customers",
+    "question": "How many people have completed an order in every calendar year from 2022 through 2025?",
+    "sql": "SELECT COUNT(*) AS customers FROM (SELECT customer_id FROM orders WHERE status='completed' AND ordered_on BETWEEN '2022-01-01' AND '2025-12-31' GROUP BY customer_id HAVING COUNT(DISTINCT substr(ordered_on,1,4))=4);"
+  },
+  {
+    "id": "ai-096",
+    "topic": "Repeat customers",
+    "question": "How many people placed both a completed and a cancelled order during 2024?",
+    "sql": "SELECT COUNT(*) AS customers FROM (SELECT customer_id FROM orders WHERE status IN ('completed','cancelled') AND ordered_on LIKE '2024-%' GROUP BY customer_id HAVING COUNT(DISTINCT status)=2);"
+  },
+  {
+    "id": "ai-097",
+    "topic": "Repeat customers",
+    "question": "How many customers placed more than one completed order on the same day at least once? Count each customer once.",
+    "sql": "SELECT COUNT(DISTINCT customer_id) AS customers FROM (SELECT customer_id,ordered_on FROM orders WHERE status='completed' GROUP BY customer_id,ordered_on HAVING COUNT(*)>1);"
+  },
+  {
+    "id": "ai-098",
+    "topic": "Repeat customers",
+    "question": "For customers in Indiana with at least six completed orders in 2025, give me their ID, name and count in ID order.",
+    "sql": "SELECT c.customer_id,c.name,COUNT(*) AS order_count FROM customers c JOIN orders o USING(customer_id) WHERE c.state='IN' AND o.status='completed' AND o.ordered_on>='2025-01-01' AND o.ordered_on<'2026-01-01' GROUP BY c.customer_id,c.name HAVING COUNT(*)>=6 ORDER BY c.customer_id;"
+  },
+  {
+    "id": "ai-099",
+    "topic": "Repeat customers",
+    "question": "How many customers have ordered Grid Notebook in at least two different completed orders?",
+    "sql": "SELECT COUNT(*) AS customers FROM (SELECT o.customer_id FROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) WHERE o.status='completed' AND p.name='Grid Notebook' GROUP BY o.customer_id HAVING COUNT(DISTINCT o.order_id)>=2);"
+  },
+  {
+    "id": "ai-100",
+    "topic": "Repeat customers",
+    "question": "Which five customers have purchased on the most distinct dates? Show names and number of days, highest first, then alphabetical.",
+    "sql": "SELECT c.name,COUNT(DISTINCT o.ordered_on) AS days FROM customers c JOIN orders o USING(customer_id) WHERE o.status='completed' GROUP BY c.customer_id,c.name ORDER BY days DESC,c.name LIMIT 5;"
+  }
+]
