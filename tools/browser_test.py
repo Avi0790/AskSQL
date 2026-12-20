@@ -58,6 +58,7 @@ with sync_playwright() as pw:
     p.press("#question", "Enter")
     assert "1,118,738.67" in p.locator("#results").inner_text()
     p.click("#benchTab")
+    p.select_option("#study", "challenge")
     p.select_option("#filter", "both")
     assert p.locator("#case option").count() == 57
     p.select_option("#method", "v3")
