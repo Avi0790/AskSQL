@@ -1,0 +1,10 @@
+{
+  "sha256": "07e82ab50802bcfe25f8364680c6d77e91180b1f5a237849ad12843e4cbf8afa",
+  "counts": {
+    "Withheld combinations": 24,
+    "Previously unsupported tasks": 12,
+    "Other retail questions": 12,
+    "Stretch questions": 12
+  },
+  "authorship": "AI-authored after model and inference lock, with knowledge of the design. Zero normalized duplicate full questions in the prior 50,200."
+}
