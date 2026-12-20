@@ -58,6 +58,9 @@ with sync_playwright() as pw:
     p.press("#question", "Enter")
     assert "1,118,738.67" in p.locator("#results").inner_text()
     p.click("#benchTab")
+    p.select_option("#filter", "both")
+    assert p.locator("#case option").count() == 57
+    p.select_option("#method", "v3")
     p.select_option("#filter", "wrong")
     assert p.locator("#case option").count() == 7
     p.click("#next")
@@ -98,9 +101,15 @@ with sync_playwright() as pw:
         """qs=>qs.map(q=>{let a;try{a=predict(q)}catch(e){return ['',[]]}const r=readRows(a.sql);return [a.sql,r.rows.slice(0,3)]})""",
         [x["question"] for x in cases],
     )
+    report = json.loads((root / "reports/review.json").read_text())
+    refs = {
+        k: v
+        for name in ("challenge", "fresh", "previous")
+        for k, v in report[name]["cases"].items()
+    }
     diffs = []
     for case, (sql, preview) in zip(cases, actual, strict=True):
-        ref = case["methods"]["v3"]
+        ref = refs[case["id"]]
         if sql != ref["sql"] or preview != ref["preview"]:
             diffs.append((case["id"], preview, ref["preview"]))
     print(
