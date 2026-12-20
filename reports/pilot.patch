@@ -1,0 +1,145 @@
+diff --git b/tools/file_study.mjs a/tools/file_study.mjs
+index 6f7000a..4bfedc2 100644
+--- b/tools/file_study.mjs
++++ a/tools/file_study.mjs
+@@ -4,13 +4,70 @@ import { readFileSync, writeFileSync } from "node:fs";
+ import assert from "node:assert/strict";
+ import initSqlJs from "../web/vendor/sql-wasm.js";
+ import { describeTable, importTable } from "../web/files.mjs";
+-import { fileMethods } from "./file_methods.mjs";
++import { filePlan } from "../web/table.mjs";
++import { loadNetwork } from "../web/network.mjs";
++import { createSheetPlanner } from "../web/intent.mjs";
+ import { questions, tables } from "./file_cases.mjs";
+ const root = new URL("../", import.meta.url);
+ const read = (path) => readFileSync(new URL(path, root));
+ const spec = JSON.parse(read("models/intent.json"));
++const predict = loadNetwork(spec);
++const labels = spec.labels[0];
+ const SQL = await initSqlJs();
+-const methods = fileMethods(spec);
++const force = (op) => ({ probs: labels.map((label) => Number(label === op)) });
++
++// A competing hand-written classifier. It gets the same field mapping, filters,
++// compiler and refusal checks as the trained model. It may abstain.
++function keywords(words) {
++  const s = words.join(" ");
++  const grouped =
++    /\b(?:which group|what group|group with|top group|bottom group)\b/.test(s);
++  if (
++    /\b(?:different|distinct|unique|types|once|without duplicates|ignoring duplicates)\b/.test(
++      s,
++    )
++  )
++    return force("distinct");
++  if (/\b(?:mean|average|averaged)\b/.test(s)) return force("average");
++  if (
++    /\b(?:highest|largest|most|biggest|greatest|maximum|peak|top|first|high|leads|led)\b/.test(
++      s,
++    )
++  )
++    return force(grouped ? "most" : "maximum");
++  if (
++    /\b(?:lowest|smallest|least|fewest|minimum|bottom|last|low|lagged|trails)\b/.test(
++      s,
++    )
++  )
++    return force(grouped ? "least" : "minimum");
++  if (/\b(?:nonblank|nonempty|populated|filled|present)\b/.test(s))
++    return force("count");
++  if (
++    /\b(?:total|sum|tally|add|combine|combined|altogether|how much|amount to|sold)\b/.test(
++      s,
++    ) &&
++    words.includes("field")
++  )
++    return force("sum");
++  if (
++    /\b(?:rows|lines|entries|records|observations)\b/.test(s) &&
++    !words.includes("field")
++  )
++    return force("rows");
++  return force("clarify");
++}
++const methods = {
++  v4: filePlan,
++  off: createSheetPlanner(spec, () => force("clarify")),
++  fixed: createSheetPlanner(spec, () => force("sum")),
++  least: createSheetPlanner(spec, (words) => {
++    const { probs } = predict(words);
++    return force(labels[probs.indexOf(Math.min(...probs))]);
++  }),
++  keywords: createSheetPlanner(spec, keywords),
++  v5: createSheetPlanner(spec),
++};
+ const files = [
+   "models/intent.json",
+   "asksql/train_intent.py",
+@@ -19,7 +76,6 @@ const files = [
+   "web/table.mjs",
+   "web/intent.mjs",
+   "tools/file_cases.mjs",
+-  "tools/file_methods.mjs",
+   "tools/file_study.mjs",
+ ];
+ const report = {
+diff --git b/web/intent.mjs a/web/intent.mjs
+index b302cfa..f063363 100644
+--- b/web/intent.mjs
++++ a/web/intent.mjs
+@@ -37,9 +37,7 @@ function matchCategory(value, columns) {
+ function bindFileFields(raw, columns, model) {
+   let [core, tail] = splitCondition(cleanPrompt(raw));
+   // Preserve scalar time/category filters for the existing typed compiler.
+-  const suffix = core.match(
+-    / (?:in|during|for) ((?:(?! (?:in|during|for) )[^`])+)$/i,
+-  );
++  const suffix = core.match(/ (?:in|during|for) ([^`]+)$/i);
+   if (
+     suffix &&
+     (/^\d{4}$/.test(suffix[1]) ||
+@@ -216,10 +214,7 @@ function protectMeaning(bound) {
+     !/\b(?:per row|each field once|every row)\b/.test(q)
+   )
+     askAgain("Name the column to group by.");
+-  if (
+-    !q.endsWith("filled in") &&
+-    /\b(?:by|per|for|with|each|only|in|the|where|to the|of|as)\s*$/.test(q)
+-  )
++  if (/\b(?:by|per|for|with|each|only|in|the|where|to the|of|as)\s*$/.test(q))
+     askAgain(
+       "Part of your calculation is missing. Please finish the question.",
+     );
+@@ -282,23 +277,6 @@ function compileIntent(bound, decision, columns) {
+   if (winner && /\b(?:for each|every|per) group\b/.test(q)) clarify();
+   if ((operation === "rows") !== !value) clarify();
+   if (!group && words.includes("group")) clarify();
+-  if (!winner && group && /\b(?:which|who)\b/.test(q)) clarify();
+-  if (
+-    winner &&
+-    /\b(?:recorded value|entry|per row|per record|individual|single)\b/.test(q)
+-  )
+-    clarify();
+-  if (
+-    (operation === "minimum" || operation === "maximum") &&
+-    group &&
+-    /\b(?:total|combined|sum)\b/.test(q)
+-  )
+-    clarify();
+-  if (
+-    (operation === "count" || operation === "distinct") &&
+-    /\b(?:total amount|sold|combined)\b/.test(q)
+-  )
+-    clarify();
+   if (
+     value &&
+     value.kind !== "number" &&
+@@ -359,7 +337,7 @@ export function createSheetPlanner(model, override = null) {
+     const perGroup =
+       /\b(?:lowest|highest) .+ (?:each|every|per|by) /i.test(part) &&
+       !/\b(?:what|which) \w+ (?:had|has|with)\b/i.test(part) &&
+-      !/\b(?:lowest|highest) \d+\b/i.test(part);
++      !/\d/.test(part);
+     let original;
+     try {
+       if (perGroup) throw Error("Check the grouping and the calculation.");
