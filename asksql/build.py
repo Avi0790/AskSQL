@@ -25,13 +25,13 @@ def encode(obj: dict) -> str:
 
 
 def build() -> str:
-    # These four modules use named exports only. Keeping the same source in both
+    # These modules use named exports only. Keeping the same source in both
     # runtimes avoids maintaining a second browser implementation of the model.
     engine = ""
-    for name in ["network", "grounding", "compiler", "planner"]:
+    for name in ["network", "grounding", "compiler", "planner", "retail", "files", "table"]:
         code = text(WEB / f"{name}.mjs")
         code = re.sub(r"^import .*?;$", "", code, flags=re.M)
-        engine += re.sub(r"^export (?=function )", "", code, flags=re.M) + "\n"
+        engine += re.sub(r"^export (?=(?:async )?function )", "", code, flags=re.M) + "\n"
     if re.search(r"^(import |export )", engine, re.M):
         raise ValueError("Unsupported module syntax")
     reports = ROOT / "reports"
@@ -43,17 +43,35 @@ def build() -> str:
         d = json.loads(text(reports / f"{dataset}.json"))
         a, b = [d["summary"][m]["match"] for m in ["guided", "v3"]]
         table += f"<tr><td>{label}</td><td>{d['n']:,}</td><td>{a:,}</td><td>{b:,}</td></tr>"
+    scores = {}
+    review = json.loads(text(reports / "review.json"))
+    controls = json.loads(text(reports / "controls.json"))
+    control_rows = ""
+    for name in ("challenge", "fresh", "previous"):
+        scores[name] = d = json.loads(text(reports / f"{name}.json"))
+        rd = review[name]
+        d["summary"]["v4"] = rd["summary"]
+        for key, group in d["topics"].items():
+            group["v4"] = rd["topics"][key]
+        for case in d["cases"]:
+            case["methods"]["v4"] = rd["cases"][case["id"]]
+    for key, label in [
+        ("trained", "Trained predictions"),
+        ("fixed", "Same prediction every time"),
+        ("least", "Least likely predictions"),
+    ]:
+        cells = "".join(
+            f"<td>{controls[set_name][key]['correct']} / {controls[set_name]['n']}</td>"
+            for set_name in ("previous", "fresh", "challenge")
+        )
+        control_rows += f"<tr><td>{label}</td>{cells}</tr>"
     chunks = {
+        "CONTROL_ROWS": control_rows,
         "ENGINE": engine,
         "APP": text(WEB / "ui.js"),
         "SQLJS": text(VENDOR / "sql-wasm.js"),
         "LICENSE": html.escape("\n".join(text(VENDOR / file) for file in ("LICENSE", "AUTHORS"))),
-        "SCORES": encode(
-            {
-                name: json.loads(text(reports / f"{name}.json"))
-                for name in ["challenge", "fresh", "previous"]
-            }
-        ),
+        "SCORES": encode(scores),
         "SPEC": encode(json.loads(text(ROOT / "models/guided.json"))),
         "COMPOSER": encode(json.loads(text(ROOT / "models/composer.json"))),
         "DB": data(ROOT / "data/retail.db"),
