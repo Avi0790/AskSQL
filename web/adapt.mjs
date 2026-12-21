@@ -509,6 +509,155 @@ function clarifyUnits(core, dict, columns, filters) {
 const conditions = (filters) =>
   filters.length ? " where " + filters.join(" and ") : "";
 
+// Short "most sales" prompts lack a grouping. Build labelled alternatives
+// from the actual sheet. All options retain the same dates and predicates.
+function sheetSalesRanking(subject, period, tail, columns, dict, plan) {
+  let core = period?.core ?? subject;
+  const year = !period && columns.find((c) => sheetKey(c.name) === "year");
+  const simpleYear = year && core.match(/ (?:in|for|during) (\d{4})$/i);
+  if (simpleYear) core = core.slice(0, simpleYear.index);
+  const phrase = core.replace(
+    /^(?:please )?(?:show (?:me )?|give me |what (?:was|is|were|are) |which was |what's )?(?:the )?/i,
+    "",
+  );
+  const order = phrase.match(
+    /^(?:biggest|largest|highest|maximum|max|most expensive|top) (?:single )?(?:order|transaction|purchase)(?: (?:value|total))?(?: by (`[^`]+`|sales|revenue))?$/i,
+  );
+  const sales = phrase.match(
+    /^(most|highest|largest|biggest|top|best|max(?:imum)?) (?:total )?(sales?|revenue|`[^`]+`)(?: by (.+))?$/i,
+  );
+  if (!order && !sales) return;
+  if (
+    sales?.[2].startsWith("`") &&
+    (sales[1].toLowerCase() !== "most" ||
+      !/\b(?:sales?|revenue)\b/.test(sheetKey(sales[2])))
+  )
+    return;
+  const direct =
+    order ||
+    /^(highest|largest|biggest|maximum|max) (single )?sale$/i.test(phrase);
+  const field = order?.[1] || sales?.[2] || "sales";
+  const choose = (name) =>
+    (direct ? "Largest order by " : "Most ") +
+    name +
+    (sales?.[3] ? " by " + sales[3] : "") +
+    subject.slice(core.length) +
+    tail;
+  let amount = dict.resolve(/^sale$/i.test(field) ? "sales" : field, choose);
+  if (!amount && !field.startsWith("`")) {
+    const other = columns.filter(
+      (c) =>
+        c.kind === "number" &&
+        ["sale", "total sales", "total revenue"].includes(sheetKey(c.name)),
+    );
+    if (other.length > 1)
+      requestDetail(
+        "Which sales amount should I use?",
+        other.map((c) => choose(sheetField(c))),
+      );
+    amount = other[0];
+  }
+  if (!amount || amount.kind !== "number")
+    requestDetail(
+      "I need a numeric sales or revenue column. Check the column names and types in the file preview.",
+    );
+  const filters = tail
+    ? filterClauses(tail.slice(7)).map((s) =>
+        normalizeFilter(s, dict, () => {}),
+      )
+    : [];
+  if (period) filters.push(period.filter);
+  if (simpleYear) filters.push(sheetField(year) + " = " + simpleYear[1]);
+  const metric = sheetField(amount);
+  const id = idRelations(columns).get("order");
+  const dates = columns.filter((c) => c.kind === "date");
+  const date = period?.field || (dates.length === 1 ? dates[0] : null);
+  const rank = (key, measure = amount) => {
+    const group = typeof key === "string" ? key : sheetField(key);
+    const keep = [...filters, sheetField(measure) + " is not blank"];
+    if (typeof key !== "string") keep.push(group + " is not blank");
+    else if (date) keep.push(sheetField(date) + " is not blank");
+    return (
+      "Top 1 Sum " + sheetField(measure) + " by " + group + conditions(keep)
+    );
+  };
+  const month = date && "month of " + sheetField(date);
+  const largest = id ? rank(id) : "Maximum " + metric + conditions(filters);
+  function resolveQuestion(q) {
+    const result = plan(q, columns);
+    if (id && q === largest)
+      result.details =
+        "Sum matching " +
+        amount.name +
+        " lines per " +
+        id.name +
+        " and show the largest order. Blank IDs and amounts are skipped. Ties use the first order ID.";
+    else if (!id && q === largest)
+      result.details =
+        "Largest single " +
+        amount.name +
+        " value in a matching row. This file has no unambiguous order ID.";
+    return result;
+  }
+  if (direct) {
+    if (order && !id)
+      requestDetail(
+        "To total a whole order I need an Order ID. You can check the largest individual row instead.",
+        [largest],
+      );
+    return resolveQuestion(largest);
+  }
+  if (sales[3]) {
+    const by = sales[3];
+    const key = /^(?:order|orders)$/i.test(by)
+      ? id
+      : /^month$/i.test(by) && month
+        ? month
+        : dict.resolve(by);
+    if (!key || key === amount)
+      requestDetail("Choose a grouping column from this file.");
+    return resolveQuestion(rank(key));
+  }
+  // Only add optional breakdowns that have one clear interpretation.
+  function optional(name) {
+    try {
+      return dict.resolve(name);
+    } catch (e) {
+      if (!e.choices) throw e;
+      return null;
+    }
+  }
+  const product = optional("product");
+  const units = optional("units");
+  const region = optional("region") || optional("state") || optional("city");
+  const options = [[id ? "Largest order" : "Largest single row", largest]];
+  if (product && product !== amount)
+    options.push(["Top product by sales", rank(product)]);
+  if (month) options.push(["Best month by sales", rank(month)]);
+  if (
+    product &&
+    units?.kind === "number" &&
+    units !== amount &&
+    units !== product
+  )
+    options.push(["Most units sold", rank(product, units)]);
+  if (region && region !== amount)
+    options.push(["Top " + sheetKey(region.name) + " by sales", rank(region)]);
+  options.push(["Total sales", "Sum " + metric + conditions(filters)]);
+  // Validate every filter before offering a preview or changing query history.
+  for (const [, q] of options) filePlan(q, columns);
+  const err = Error("Which sales figure do you mean?");
+  err.choices = options.map(([, q]) => q);
+  err.sales = {
+    labels: options.map(([label]) => label),
+    detail:
+      "Sales column · " +
+      amount.name +
+      (date ? "  /  Date · " + date.name : ""),
+  };
+  throw err;
+}
+
 export function adaptSheetPlan(plan) {
   const cache = new WeakMap();
   return (question, columns) => {
@@ -529,6 +678,10 @@ export function adaptSheetPlan(plan) {
       requestDetail("Finish the question and check your column quotes.");
     const tail = parts[2] ? " where " + parts[2] : "";
     let subject = parts[1];
+    subject = subject.replace(
+      /^((?:most|highest|top|largest|biggest|max(?:imum)?|best) (?:sales?|revenue|order)) (\d{4})$/i,
+      "$1 in $2",
+    );
     // Accept the time period on either side of an explicit grouping.
     const beforeGroup = subject.match(
       /^(.+)( (?:in|for|during|on) (?:[a-z]+\.? \d{4}|q[1-4] \d{4}|\d{4}-\d{2}-\d{2}|\d{4}))( by .+)$/i,
@@ -542,6 +695,15 @@ export function adaptSheetPlan(plan) {
     let core = period?.core ?? parts[1];
     const dict = cache.get(columns) ?? fieldDictionary(columns);
     cache.set(columns, dict);
+    const salesAnswer = sheetSalesRanking(
+      subject,
+      period,
+      tail,
+      columns,
+      dict,
+      plan,
+    );
+    if (salesAnswer) return salesAnswer;
     const asksCount = core.match(
       /^(how many|number of) (.+?)(?: (?:are|were) there)?( (?:by|per|for each) .+)?$/i,
     );

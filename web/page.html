@@ -72,6 +72,18 @@ td.num{text-align:right;font-family:var(--mono)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.62 var(--mono);tab-size:2}
 #sql{margin-top:17px;color:#e0f1ed}
 .kw{color:#baf690}.str{color:#ffc998}
+#salesAnswers .mini{margin:3px 0 0}
+.salesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.salesGrid button{display:flex;flex-direction:column;text-align:left;align-items:stretch;gap:3px;padding:15px 17px;border:1px solid #d6e5db;border-radius:10px;background:#f6faf6;min-width:0;overflow-wrap:anywhere}
+.salesGrid button:hover,.salesGrid button:focus-visible{background:#ecf8df;border-color:#82b289}
+.salesTitle{color:var(--brand);font-size:13px;line-height:1.4}
+.salesTitle::after{content:'→';float:right;font-size:16px;line-height:1}
+.salesGrid strong{font-size:24px;letter-spacing:-.035em}
+.salesName{color:var(--muted);font-weight:500;font-size:14px}
+#backToSales:not(:empty){margin-bottom:12px}
+#backToSales button{background:white;color:var(--brand)}
+@media(max-width:850px){.salesGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.salesGrid{grid-template-columns:1fr;gap:8px}.salesGrid button{padding:11px 13px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}.salesGrid strong{font-size:18px;grid-area:1/2/3/3;max-width:38vw}.salesTitle::after{display:none}.salesName{font-size:13px}}
 #warning{background:#fff5e8;border-color:#ebc39f;color:#753c10;padding:20px 24px}
 details.panel{margin-top:18px}
 summary{list-style:none;font-weight:600;padding:17px 24px;display:flex;align-items:center;gap:13px}
@@ -263,6 +275,8 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <label class="modelToggle"><input type="checkbox" id="modelOn" checked> Use file model</label></div>
 <div id="follow" class="row break" hidden></div>
 <div id="spot"></div>
+<div id="salesAnswers" class="card" aria-live="polite" hidden></div>
+<div id="backToSales"></div>
 <div id="warning" class="card" role="alert" hidden></div>
 <div class="pair" id="output">
 <article class="card" id="answer" aria-live="polite">
@@ -314,6 +328,8 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <p>Open or drop a UTF-8 CSV, TSV or Excel .xlsx file with a single header row. Pick one sheet at a time. Use unique column names and plain values. Export formulas as values first. Limits are 12 MB, 100,000 data rows, 100 columns and one million cells.</p>
 <p>Use your column names in place of Sales and Region. Try “Average Sales by Region”, “Top 3 Region by Sales”, “Count distinct Product” or “Sum Sales where Region = East and Sales &gt; 100”. Use backticks around tricky column names. For dates try “Sales by month of Order Date”. Joins, forecasts and open-ended explanations are outside this file grammar.</p>
 <p>Files are read into a temporary in-memory SQLite database. Remove the file or close the tab to clear it. CSV exports contain only the displayed rows. Any files you download remain on your device.</p>
+<h3>What counts as a top sale?</h3>
+<p>Ask “Most sale in 2025” to compare the largest order, the top product, the best month and other sales figures. Choose any result to see its SQL. Use “Largest order in 2025” for the single biggest order. On a spreadsheet, order totals assume one line amount per row. Without an order ID, AskSQL labels the largest individual row separately.</p>
 <h3>One synthetic store, four tables</h3>
 <p>Try asking about a price, receipt, customer, sales period or product ranking. Use a calendar date between 2022 and 2025 or an order number from 1 through 20,000. Completed orders count toward sales. Prices in the database use cents.</p>
 <div class="viewer"><table><thead><tr><th>Table</th><th>Rows</th><th>Fields</th></tr></thead>

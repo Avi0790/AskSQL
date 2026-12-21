@@ -153,7 +153,11 @@ function showRows({ rows, cols, more }, label) {
   ) {
     const [a, b] = rows[0],
       measure = label.split(".").at(-1);
-    box.append(el("div", display(a, cols[0]), "big metric"));
+    const name =
+      !activeFile && cols[0] === "order_id" && cols.length === 2
+        ? "Order #" + a
+        : display(a, cols[0]);
+    box.append(el("div", name, "big metric"));
     const suffix =
       cols[1] === "total" && ["units", "customers", "orders"].includes(measure)
         ? {
@@ -300,7 +304,85 @@ function explain(out) {
       ? " Words sharing the unknown token include " + unknown.join(", ") + "."
       : "");
 }
+// Preview each interpretation with the same planner and database used by Run.
+// Previews never replace the last successful calculation or its follow-up context.
+function showSalesOptions(error, original) {
+  const box = $("salesAnswers");
+  const grid = el("div", "", "salesGrid");
+  const plan = activeFile
+    ? $("modelOn").checked
+      ? withModel
+      : noModel
+    : predict;
+  let available = 0;
+  for (const [i, question] of error.choices.entries()) {
+    const answer = plan(question, activeFile?.columns);
+    const { rows, cols } = readRows(answer.sql);
+    const row = rows[0],
+      value = row?.at(-1);
+    if (value == null) continue;
+    const title = error.sales.labels[i];
+    const key = row.length > 1 && row[0] != null ? row[0] : null;
+    let text = key === null ? "" : display(key, cols[0]);
+    if (cols[0] === "order_id") text = "Order #" + key;
+    if (cols[0] === "month" && /^\d{4}-\d\d$/.test(key)) {
+      text = new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(key + "-01T00:00:00Z"));
+    }
+    const units = title === "Most units sold";
+    const amount =
+      (activeFile && typeof value === "number"
+        ? numeric.format(value)
+        : display(value, cols.at(-1))) + (units ? " units" : "");
+    const button = el("button", "");
+    button.title = question;
+    button.append(
+      el("span", title, "salesTitle"),
+      el("strong", amount, "metric"),
+    );
+    if (text) button.append(el("span", text, "salesName"));
+    button.onclick = () => {
+      askSample(question);
+      if (!$("output").hidden) {
+        const back = questionBtn("← All sales figures", original);
+        $("backToSales").replaceChildren(back);
+        back.focus({ preventScroll: true });
+      }
+    };
+    grid.append(button);
+    available++;
+  }
+  const heading = el("h2", available ? error.message : "No matching sales");
+  const note = el(
+    "p",
+    error.sales.detail +
+      (available
+        ? " · Select a figure to see the calculation and SQL."
+        : " · Check the dates, filters and blank amounts."),
+    "mini",
+  );
+  box.replaceChildren(heading, note);
+  if (available) box.append(grid);
+  box.hidden = false;
+  if (activeFile) {
+    $("methodBadge").className = "tag";
+    $("methodBadge").textContent = "Sales";
+    $("resolved").textContent = available
+      ? "Choose a calculation below."
+      : "No sales to compare.";
+  }
+}
+function resetSalesOptions() {
+  $("salesAnswers").hidden = true;
+  $("salesAnswers").replaceChildren();
+  $("backToSales").replaceChildren();
+}
+
 function run() {
+  resetSalesOptions();
   if (!storeDB) return;
   const q = $("question").value.trim();
   lastTable = null;
@@ -357,6 +439,14 @@ function run() {
     $("output").hidden = $("inside").hidden = false;
     current = out.sql;
   } catch (e) {
+    if (e.sales) {
+      try {
+        showSalesOptions(e, q);
+        return;
+      } catch (previewError) {
+        e = previewError;
+      }
+    }
     $("warning").replaceChildren(
       el("h2", "No result for this question"),
       el("p", e.message),
@@ -411,6 +501,7 @@ $("question").onkeydown = (e) => {
   }
 };
 $("question").oninput = () => {
+  resetSalesOptions();
   lastTable = null;
   current = "";
   if (activeFile) {
@@ -825,6 +916,7 @@ function fileControls(table, instant = false) {
 }
 let loadId = 0;
 function clearViews() {
+  resetSalesOptions();
   $("overview").hidden = $("contextBar").hidden = $("follow").hidden = true;
   $("chartQuery").onclick = null;
   $("chartQuery").title = "";
@@ -1397,9 +1489,16 @@ function openExample(orders = false) {
 $("instant").onclick = () => openExample();
 $("orderExample").onclick = () => openExample(true);
 
+function trySalesLink() {
+  const match = location.hash.match(/^#sales-(202[2-5])$/);
+  if (!match || activeFile || !storeDB) return false;
+  askSample("Most sale in " + match[1]);
+  return true;
+}
 function hashView() {
   if (!["#questions", "#sheet-questions"].includes(location.hash)) {
     switchView(location.hash === "#evaluation");
+    if (trySalesLink()) return;
     if (
       ["#sample", "#orders"].includes(location.hash) &&
       storeDB &&
@@ -1442,7 +1541,7 @@ initSqlJs({ wasmBinary: bytes($("wasm").textContent) })
     resizeInput();
     if (["#sample", "#orders"].includes(location.hash))
       openExample(location.hash === "#orders");
-    else run();
+    else if (!trySalesLink()) run();
   })
   .catch((e) => {
     $("status").textContent = "Database unavailable";

@@ -589,6 +589,13 @@ const placeholders = new Set(
 function validateLegacy(q, p, parsed) {
   const { sql, plan } = p,
     s = parsed.slots;
+  if (
+    p.label === "average_order" &&
+    /\b(?:most|highest|largest|biggest|top|max(?:imum)?)\b/.test(q)
+  )
+    need(
+      "I can’t apply this ranking to an order average. Try “Largest order in 2025”.",
+    );
   const months =
     "january february march april may june july august september october november december".split(
       " ",
@@ -848,7 +855,110 @@ function validateLegacy(q, p, parsed) {
   return p;
 }
 
+// A superlative needs a unit of comparison. Offer multiple fully scoped
+// queries instead of letting the nearest template silently choose a total.
+function retailSalesRanking(q, parsed, datePattern) {
+  if (!/\b(?:most|highest|biggest|largest|top|maximum|max|best)\b/.test(q))
+    return;
+  let core = q
+    .replace(/[?!.]+$/, "")
+    .trim()
+    .replace(
+      /^(?:please )?(?:show (?:me )?|give me |what (?:was|is|were|are) |which was |what's )?(?:the )?/,
+      "",
+    );
+  const date = core.match(datePattern);
+  if (date) core = core.replace(date[0], "");
+  const tail = date ? " in " + date[1] : "";
+  const isOrder =
+    /^(?:which|what) (?:order|transaction) (?:(?:was|is) (?:the )?(?:largest|biggest|most expensive)|(?:had|has|generated) (?:the )?(?:highest|largest|biggest|most) (?:order value|total|sales?|revenue))$/.test(
+      core,
+    ) ||
+    /^(?:(?:largest|highest|biggest|maximum|max|most expensive|highest[- ]value|top) (?:single )?(?:order|transaction|purchase|sale)(?: (?:value|total|by (?:sales|revenue|value)))?|most (?:expensive )?single sale)$/.test(
+      core,
+    );
+  const ranking = core.match(
+    /^(?:most|highest|top|best|biggest|largest|max(?:imum)?) (?:total )?(?:sales?|revenue)(?: (?:by|per) (product|month|state|city|category|order|day|date|year))?$/,
+  );
+  const direct = core.match(
+    /^top (product|month|state|city|category|order|day|date|year) by (revenue|sales|units sold)$/,
+  );
+  if (!isOrder && !ranking && !direct) {
+    if (
+      /^(?:(?:most|highest|top|best|biggest|largest|max(?:imum)?) (?:single )?(?:sales?|order|transaction)|most expensive order)\b/.test(
+        core,
+      ) &&
+      !/^(?:highest|top) sales by customer$/.test(core)
+    ) {
+      need(
+        "I can’t apply every condition to this ranking. Try “Largest order in 2025” or name one group such as “Top product by revenue in 2025”.",
+      );
+    }
+    return;
+  }
+  const s = parsed.slots;
+  if (
+    Object.keys(s).some((k) => !periods.includes(k)) ||
+    Boolean(date) !== Boolean(s.start || s.day)
+  )
+    need("Please specify one date range for the sales ranking.");
+  if (!isOrder && ranking && !ranking[1]) {
+    const options = [
+      ["Largest order", "Largest order"],
+      ["Top product by revenue", "Top product by revenue"],
+      ["Best month by revenue", "Top month by revenue"],
+      ["Most units sold", "Top product by units sold"],
+      ["Top state by revenue", "Top state by revenue"],
+      ["Total sales", "Total sales"],
+    ];
+    const err = Error("Which sales figure do you mean?");
+    err.choices = options.map(([, question]) => question + tail);
+    err.sales = {
+      labels: options.map(([label]) => label),
+      detail:
+        (date ? date[1].replace(/^\w/, (ch) => ch.toUpperCase()) + " · " : "") +
+        "Completed orders only",
+    };
+    throw err;
+  }
+  const key = isOrder ? "order" : ranking?.[1] || direct[1];
+  const group = key === "day" ? "date" : key;
+  const metric = direct?.[2] === "units sold" ? "units" : "revenue";
+  // Keep product ties alphabetical, as in the store's best-seller report.
+  const sql =
+    group === "product"
+      ? "SELECT p.name, " +
+        (metric === "units"
+          ? "SUM(i.quantity) AS units"
+          : "SUM(i.quantity * i.unit_price_cents) / 100.0 AS revenue_usd") +
+        retailLines +
+        saleFilters(s) +
+        " GROUP BY p.product_id, p.name ORDER BY 2 DESC, p.name LIMIT 1;"
+      : compile({ group, metric, sort: "high", limit: 1 }, s);
+  const details =
+    (group === "order"
+      ? "Sum the line items in each order, then show the highest " +
+        (metric === "units" ? "quantity" : "order total") +
+        ". Ties use the lowest order ID."
+      : "Rank each " +
+        key +
+        " by total " +
+        (metric === "units" ? "units sold" : "sales revenue") +
+        " and show the highest. Ties use the first group in ascending order.") +
+    " Includes completed orders only.";
+  return {
+    ...parsed,
+    sql,
+    route: "rules",
+    label: group + "." + metric,
+    details,
+  };
+}
+
 export function createRetail(spec, composer) {
+  const datePattern = new RegExp(
+    " (?:(?:in|for|during|of|on) )?(" + spec.regex.date + ")(?=$| by | per )",
+  );
   const legacy = createEngine(spec, composer),
     parse = loadGuided(spec).parse;
   return (question) => {
@@ -919,7 +1029,13 @@ export function createRetail(spec, composer) {
         /\b(?:more than|over|fewer than|less than|at least|exactly) one\b(?! line)/gi,
         (s) => s.replace(/one$/i, "1"),
       );
-    const parsed = parse(normalized);
+    // In a ranking, a bare year follows the operation. Leave order-number lookups alone.
+    const parsed = parse(
+      normalized.replace(
+        /\b(largest|highest|biggest|top) order (202[2-5])(?=[.!?]*$)/i,
+        "$1 order in $2",
+      ),
+    );
     if (
       parsed.words.filter((w) => w === "vxn").length > 1 ||
       /\b(?:and|or)\b.*\b(?:but not|excluding|without)\b/.test(q)
@@ -971,6 +1087,8 @@ export function createRetail(spec, composer) {
       !(parsed.slots.state === "IN" && /\bIN[?.!]*$/.test(question.trim()))
     )
       need();
+    const ranking = retailSalesRanking(q, parsed, datePattern);
+    if (ranking) return ranking;
     const extra = additions(q, parsed);
     if (extra) return extra;
     if (
