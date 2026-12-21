@@ -188,7 +188,29 @@ def run(browser, preview):
     assert p.inner_text("#ties") == "Tied at 1,250.5: West has the same sum of Sales."
     ask("Sum Sales by Region")
     assert not p.is_visible("#ties")
+    p.set_input_files(
+        "#file",
+        {
+            "name": "spelling.csv",
+            "mimeType": "text/csv",
+            "buffer": b"Region,Sales\nWest,125\nwest,50\nEast,90\n",
+        },
+    )
+    p.wait_for_function("document.querySelector('#sourceName').textContent.includes('spelling')")
+    assert p.locator("#overviewChart .seriesRow").count() == 2
+    assert "175" in p.inner_text("#overviewChart")
+    assert "175" in ask("Sum Sales by Region")
+    assert "count as one, such as “West” and “west”" in p.inner_text("#note")
+    picture("spelling")
     p.click("#remove")
+    for question, answer, scope in [
+        ("How many orders over $500?", "2,984", "Includes every order status"),
+        ("How many completed orders over $500?", "2,552", "Includes completed orders only."),
+        ("Orders by month in 2025", "346", "Includes every order status"),
+    ]:
+        assert answer in ask(question)
+        assert scope in p.inner_text("#note")
+        picture("scope-" + answer)
     assert "Lemonade" in ask("Which product sells the most?")
     assert p.inner_text("#ties") == "Tied at 515: River Lemonade has the same units."
     picture("ties")

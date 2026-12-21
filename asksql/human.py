@@ -18,6 +18,7 @@ def freeze():
             "tools/query.mjs",
             "tools/runtime.mjs",
             "web/retail.mjs",
+            "web/scope.mjs",
             "web/planner.mjs",
             "web/network.mjs",
             "web/grounding.mjs",
