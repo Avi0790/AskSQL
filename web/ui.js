@@ -256,8 +256,7 @@ function explain(out) {
       " The builder checks the question for explicit instructions and can override the model.";
   }
   if (!out.details && out.slots.end) note += " The end date is exclusive.";
-  if (!out.details && !out.slots.status && out.sql.includes("'completed'"))
-    note += " Only completed orders are included.";
+  if (out.scope) note += " " + out.scope;
   $("plan").textContent = note;
   $("neural").hidden = !out.attention;
   $("tokens").replaceChildren(
@@ -421,13 +420,13 @@ function run() {
       out = plan(follow || q, activeFile.columns);
       out.follow = Boolean(follow);
     } else out = predict(q);
-    $("note").textContent =
+    $("note").textContent = [
       out.details ||
-      "Check the measure and filters in the SQL. " +
-        (out.sql.includes("'completed'")
-          ? "Only completed orders are included. "
-          : "") +
-        "A query can run and still answer the wrong question.";
+        "Check the measure and filters in the SQL. A query can run and still answer the wrong question.",
+      out.scope,
+    ]
+      .filter(Boolean)
+      .join(" ");
     const data = readRows(out.sql);
     if (activeFile) {
       const tracked = !["preview", "ranked rows"].includes(out.label);
@@ -1390,13 +1389,17 @@ function renderOverview() {
   if (!dimension) return;
   const time = dimension.kind === "date";
   const key = quoteColumn(dimension.name);
-  const bucket = time ? "substr(" + key + ",1,7)" : key;
+  const { shown: bucket, by } = time
+    ? { shown: "substr(" + key + ",1,7)", by: "1" }
+    : groupColumn(dimension);
   const query =
     "SELECT " +
     bucket +
     ", " +
     amount +
-    " FROM dataset GROUP BY 1 ORDER BY " +
+    " FROM dataset GROUP BY " +
+    by +
+    " ORDER BY " +
     (time ? "1 DESC" : "2 DESC NULLS LAST, 1") +
     " LIMIT " +
     (time ? 12 : 6);

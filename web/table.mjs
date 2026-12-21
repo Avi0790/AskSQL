@@ -1,4 +1,4 @@
-import { columnKey, quoteColumn } from "./files.mjs";
+import { columnKey, groupColumn, mixedNote, quoteColumn } from "./files.mjs";
 
 // A small whole-question grammar for one file. Recognition must consume the
 // request. Only a known column, a typed literal or a finite operator can enter SQL.
@@ -291,12 +291,15 @@ export function filePlan(raw, columns) {
   if (direction && order && direction !== order) invalid();
   order = order || direction;
   let key = "",
-    dimension = "";
+    groupBy = "1",
+    dimension = "",
+    note = "";
   if (by) {
     const direct = time ? null : find(by, false),
       period = by.match(/^(year|month|day)(?: of (.+))?$/i);
     if (direct) {
-      key = name(direct);
+      ({ shown: key, by: groupBy } = groupColumn(direct));
+      note = mixedNote(direct);
       dimension = direct.name;
     } else if (period) {
       const field = period[2] ? find(period[2]) : dateField();
@@ -357,17 +360,21 @@ export function filePlan(raw, columns) {
           c.name +
           "`” or check your file.",
       );
-    expression = fn + name(c) + ")";
+    const distinct = fn.includes("DISTINCT") && c.mixed;
+    expression = fn + name(c) + (distinct ? " COLLATE NOCASE)" : ")");
+    if (distinct && !note.startsWith(mixedNote(c))) note += mixedNote(c);
     alias =
       (fn.includes("DISTINCT") ? "distinct" : fn.slice(0, -1).toLowerCase()) +
       "_" +
       c.name;
-    detail = expression + " skips empty cells.";
+    detail = fn + name(c) + ") skips empty cells.";
   }
   if (!key && order) invalid();
   const selection = key ? key + " AS " + quoteColumn(dimension) + ", " : "";
   const group = key
-    ? " GROUP BY 1 ORDER BY " +
+    ? " GROUP BY " +
+      groupBy +
+      " ORDER BY " +
       (order ? "2 " + order + " NULLS LAST, " : "") +
       "1" +
       take
@@ -385,6 +392,7 @@ export function filePlan(raw, columns) {
       (key ? " Group by " + dimension + "." : "") +
       (order
         ? " Sort " + (order === "DESC" ? "highest" : "lowest") + " first."
-        : ""),
+        : "") +
+      note,
   );
 }
