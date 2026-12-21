@@ -117,6 +117,47 @@ with sync_playwright() as pw:
         "SQL and preview agreement", len(cases) - len(diffs), "/", len(cases), diffs[:3], flush=True
     )
     assert not diffs and len(cases) == 260
+    # The original short prompt should produce answers in both modes.
+    p.click("#labTab")
+    p.fill("#question", "MOST SALE IN 2025")
+    p.press("#question", "Enter")
+    cards = p.locator("#salesAnswers button")
+    assert cards.count() == 6 and not p.is_visible("#warning")
+    expected = [
+        ("Order #7778", "$1,837.24"),
+        ("Atlas Record Player", "$32,162.13"),
+        ("December 2025", "$148,724.40"),
+        ("Pruning Shears", "171 units"),
+        ("IN", "$104,779.73"),
+        ("Total sales", "$1,158,744.21"),
+    ]
+    for i, (name, amount) in enumerate(expected):
+        assert name in cards.nth(i).inner_text() and amount in cards.nth(i).inner_text()
+        cards.nth(i).click()
+        assert p.is_visible("#output") and amount in p.inner_text("#results")
+        assert "2025-01-01" in p.inner_text("#sql") and "2026-01-01" in p.inner_text("#sql")
+        p.click("#backToSales button")
+        assert p.input_value("#question") == "MOST SALE IN 2025"
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.fill("#question", "What was the largest order in 2025?")
+    assert not p.is_visible("#salesAnswers")
+    p.press("#question", "Enter")
+    assert "Order #7778" in p.inner_text("#results")
+    p.goto((root / "index.html").as_uri() + "#sales-2025")
+    p.wait_for_selector("#salesAnswers")
+    assert "Atlas Record Player" in p.inner_text("#salesAnswers")
+    p.click("#instant")
+    p.wait_for_selector("#overview")
+    p.fill("#question", "Most sale in 2025")
+    p.press("#question", "Enter")
+    assert "260" in p.inner_text("#salesAnswers") and "Planter" in p.inner_text("#salesAnswers")
+    assert "Order #7778" not in p.inner_text("#salesAnswers")
+    p.fill("#question", "Most sales in 2024")
+    p.press("#question", "Enter")
+    assert "No matching sales" in p.inner_text("#salesAnswers") and cards.count() == 0
+    p.click("#remove")
+    assert not p.is_visible("#salesAnswers")
+
     assert not errors and all(r.startswith("file:") for r in requests)
     print("Offline browser checks passed.", flush=True)
     browser.close()

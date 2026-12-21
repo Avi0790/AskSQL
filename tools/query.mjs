@@ -11,24 +11,43 @@ if (process.argv[2] === "--batch") {
       return { route, label, sql, details, plan, axes };
     } catch (e) {
       if (e.constructor !== Error) throw e;
-      return { sql: "", reason: e.message, route: "declined" };
+      return {
+        sql: "",
+        reason: e.message,
+        route: "declined",
+        choices: e.choices,
+      };
     }
   });
   process.stdout.write(JSON.stringify(answers));
 } else {
   try {
-    const out = live(process.argv.slice(2).join(" "));
+    const question = process.argv.slice(2).join(" ");
+    let queries;
+    try {
+      queries = [live(question)];
+    } catch (e) {
+      if (!e.sales) throw e;
+      console.log(e.message, e.sales.detail);
+      queries = e.choices.map((choice, i) => ({
+        ...live(choice),
+        title: e.sales.labels[i],
+      }));
+    }
     const db = new (await initSqlJs()).Database(
       readFileSync(new URL("../data/retail.db", import.meta.url)),
     );
     db.run("PRAGMA query_only=ON");
-    console.log(out.details || out.label, "\n" + out.sql);
-    const st = db.prepare(out.sql),
-      rows = [];
-    while (rows.length < 100 && st.step()) rows.push(st.getAsObject());
-    console.table(rows);
-    if (rows.length === 100 && st.step()) console.log("First 100 rows shown.");
-    st.free();
+    for (const out of queries) {
+      console.log(out.title || out.details || out.label, "\n" + out.sql);
+      const st = db.prepare(out.sql),
+        rows = [];
+      while (rows.length < 100 && st.step()) rows.push(st.getAsObject());
+      console.table(rows);
+      if (rows.length === 100 && st.step())
+        console.log("First 100 rows shown.");
+      st.free();
+    }
     db.close();
   } catch (e) {
     console.error(e.message);
