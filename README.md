@@ -1,12 +1,45 @@
 # AskSQL
 
-**[Try the spreadsheet demo](https://avi0790.github.io/AskSQL/#sample)** · [See the results](https://avi0790.github.io/AskSQL/#evaluation) · [Two-minute walkthrough](docs/demo.md) · [Contribute questions](https://avi0790.github.io/AskSQL/#sheet-questions)
+**[Check the March orders](https://avi0790.github.io/AskSQL/#orders)** · [Try the model](https://avi0790.github.io/AskSQL/#sample) · [See the results](https://avi0790.github.io/AskSQL/#evaluation) · [Two-minute walkthrough](docs/demo.md) · [Contribute questions](https://avi0790.github.io/AskSQL/#sheet-questions)
 
 AskSQL answers supported questions about a CSV, TSV or Excel worksheet in the browser. It shows the calculation, the generated SQL and the rows behind the answer. A small transformer picks a calculation for conversational questions that the spreadsheet grammar cannot parse. SQLite runs the query locally. The [standalone page](index.html) works offline after download. No account, server or API key is needed.
 
-On 48 answerable **AI-written development questions**, v5 matched 46 with the model enabled and 12 with it disabled. A separate keyword classifier also matched 46. This establishes that the model changes answers in this implementation. The test shows no advantage over that keyword alternative. Human testing is pending.
+## Start with a split order
 
-## Try a file
+[Open the orders example](https://avi0790.github.io/AskSQL/#orders). AskSQL runs **How many orders over $500 in March 2025?** The answer is **2**. Select **Inspect totals by ID** to check the four March orders.
+
+| Order | March lines | Total | Over $500? |
+| --- | ---: | ---: | --- |
+| A-02 | $120 + $430 | $550 | Yes |
+| A-03 | $500 | $500 | No |
+| A-04 | $720 | $720 | Yes |
+| A-05 | $350 | $350 | No |
+
+Counting individual rows above $500 would miss A-02. AskSQL filters the lines, skips missing IDs and amounts, groups by Order ID, sums each order and rounds to cents for the threshold. The example assumes each row records a line amount. Repeating the full order amount on every line will overstate totals. **Average sales per order in March 2025** gives $530.
+
+## What changed in v5.1
+
+- [Column matching and date filters](web/adapt.mjs) recognize common names such as Qty and Quantity, Department and Dept, Sales and Revenue. Exact names take priority. If both Gross Sales and Net Sales could match, choose which one you mean.
+- Try **Total sales by region in March 2025** or **Sum expenses in Q1 2025**. Periods use calendar dates and include the last day. When several date columns match, choose one or add **using Ship Date**. A current ticket status alone cannot tell you the date it changed.
+- **How many SKUs?** counts distinct nonblank identifiers. **Count SKU** counts filled SKU cells. **Count rows** includes every matching row. Check the resolved calculation above the result to see which fields were used.
+- The v5 model weights are unchanged. This release improves the rules for interpreting spreadsheets. Some calculations, including totals per order, work with the model off.
+
+### Eight spreadsheets, four methods
+
+| Method | Matched out of 40 | Wrong answers | Missed by declining | Correct declines out of 16 |
+| --- | ---: | ---: | ---: | ---: |
+| Original v5 | 7 | 0 | 33 | 16 |
+| V5.1 with model disabled | 32 | 0 | 8 | 16 |
+| V5.1 with a keyword classifier | 40 | 0 | 0 | 16 |
+| **V5.1 with the v5 model** | **40** | **0** | **0** | **16** |
+
+We wrote [56 development questions and SQL references](tools/transfer_cases.mjs) with AI before changing the parser. Each runs on a pair of fictional files for orders, expenses, support or sales budgets. The pairs have different data and three pairs also use different headers. A match requires all rows in order on both files. The other 16 questions need clarification or information missing from the file. Answering one of those on either file counts as a failure.
+
+We used these cases during development. They do not measure accuracy on unfamiliar user questions. The keyword classifier tied the transformer with the same v5.1 parser. Replaying the original v5 questions with the new parser gives 48/48 for either classifier and 12/48 with the model disabled. All three declined the 12 unsupported requests. Independent user testing is pending.
+
+[Inspect the questions](https://avi0790.github.io/AskSQL/#evaluation) · [Comparison code](tools/transfer_study.mjs) · [Per-question results and original-set replay](reports/transfer.json)
+
+## Try the model or open your own file
 
 1. [Open the six-row sample](https://avi0790.github.io/AskSQL/#sample) or choose **Open file** and select a CSV, TSV or XLSX file. You can also drop a file into the query lab.
 2. Ask **Which Region brought in the most Sales?** on the sample. Switch **Use file model** off and back on. Check the calculation beside the method badge, then expand **How the query was built**.
@@ -28,13 +61,13 @@ On 48 answerable **AI-written development questions**, v5 matched 46 with the mo
 
 **Privacy.** The application reads files in the tab. There is no server-side processing, analytics or local storage of your table. Removing or replacing a file closes the in-memory database. Results and CSV exports show at most 100 rows. Downloaded files stay on your device. The browser tests exercise imports with networking disabled.
 
-## What the spreadsheet model contributes
+## Original v5 model comparison
 
 [Training](asksql/train_intent.py) used 211 synthetic base phrases and generated 30,720 training examples, including 23,466 unique sequences. The 49,450-parameter PyTorch transformer has two causal attention layers with four heads each. The [browser runtime](web/network.mjs) loads the [saved weights](models/intent.json) and runs inference in JavaScript. Tests compare 15 probability vectors with PyTorch and check that substituting an alternative prediction changes the calculation.
 
 [The file planner](web/intent.mjs) tries direct grammar first. On the fallback path it identifies columns, represents them with placeholders and sets aside filters. The model chooses sum, average, minimum, maximum, count, distinct count, row count, highest group total, lowest group total or clarification. The top score must reach 0.82 and beat the next score by at least 0.35. These are heuristic thresholds. Scores have not been calibrated as probabilities of correctness. Validation can reject the proposed operation. It never substitutes a different operation on that path.
 
-[Run the comparison](tools/file_study.mjs) · [Cases and reference SQL](tools/file_cases.mjs) · [All controls](tools/file_methods.mjs) · [First run](reports/files_pilot.json) · [Current replay](reports/files_v5.json)
+[Run the comparison](tools/file_study.mjs) · [Cases and reference SQL](tools/file_cases.mjs) · [All controls](tools/file_methods.mjs) · [First run](reports/files_pilot.json) · [V5 replay](reports/files_v5.json)
 
 | Spreadsheet method | Matched out of 48 | Wrong answers | Missed by declining | Correct declines out of 12 |
 | --- | ---: | ---: | ---: | ---: |
@@ -89,7 +122,7 @@ All 260 questions were AI-written. We saw these cases while improving v4. This i
 
 Every decline counts as a miss. The [evaluator](asksql/review.py) compares the complete answer with the reference on the original store and a second store with different locations, prices and transactions. It checks duplicate rows, column counts and requested ordering. The [report](reports/review.json) includes every issued query and decline. These results do not establish that the compiler always detects omitted conditions.
 
-**Independent human testing is pending.** Use the [spreadsheet form](https://avi0790.github.io/AskSQL/#sheet-questions) to test v5. The separate [retail question form](https://avi0790.github.io/AskSQL/#questions) collects three questions and their intended meanings before showing the demo. It downloads a local JSON file. [The evaluation protocol](docs/human.md) describes intake, reference labeling and separate scoring of answers and appropriate refusals for 5–10 volunteers. No human results are claimed.
+**Independent human testing is pending.** Use the [spreadsheet form](https://avi0790.github.io/AskSQL/#sheet-questions) to test v5.1. The separate [retail question form](https://avi0790.github.io/AskSQL/#questions) collects three questions and their intended meanings before showing the demo. It downloads a local JSON file. [The evaluation protocol](docs/human.md) describes intake, reference labeling and separate scoring of answers and appropriate refusals for 5–10 volunteers. No human results are claimed.
 
 ## Reproduce locally
 
@@ -99,6 +132,7 @@ Use Node.js 22+ and Python 3.11+. Only the optional training and model parity ch
 node tools/query.mjs "Which product sells the most?"
 node --test tests/*.test.mjs
 node tools/file_study.mjs --check
+node tools/transfer_study.mjs --check
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -108,7 +142,7 @@ python -m asksql.review --check
 python -m asksql.build --check
 ```
 
-For the spreadsheet path, run `node tools/file_study.mjs` to regenerate its report, then `python -m asksql.build` to rebuild the standalone page. For the store, run `python -m asksql.review` before building. The store CLI is `tools/query.mjs`. The original v3 artifacts and `tools/ask.mjs` are preserved for replay.
+To regenerate both spreadsheet reports, run `node tools/file_study.mjs` and then `node tools/transfer_study.mjs`. Run `python -m asksql.build` to rebuild the standalone page. For the store, run `python -m asksql.review` before building. The store CLI is `tools/query.mjs`. The original v3 artifacts and `tools/ask.mjs` are preserved for replay.
 
 To retrain the spreadsheet classifier, install PyTorch in the environment above. Training was reproduced with PyTorch 2.9.1 on CPU. This writes to a separate path to preserve the shipped model.
 
