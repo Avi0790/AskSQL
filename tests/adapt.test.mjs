@@ -205,3 +205,77 @@ test("Do not discard exclusions or accept missing and malformed conditions", (t)
     assert.throws(() => ask(q), q);
   assert.deepEqual(values("Count rows"), [[5]]);
 });
+
+test("Sales alternatives keep split orders, row totals and grouped rankings separate", (t) => {
+  const { choices, values, ask } = setup(t);
+  const options = choices("MOST SALE IN FEBRUARY 2024");
+  assert.deepEqual(choices("most sales in February 2024?"), options);
+  assert.deepEqual(
+    options.map((q) => values(q)),
+    [
+      [["A", 570]],
+      [["Desk", 820]],
+      [["2024-02", 1070]],
+      [["Desk", 5]],
+      [["South", 570]],
+      [[1070]],
+    ],
+  );
+  assert.deepEqual(values("Largest order in February 2024"), [["A", 570]]);
+  assert.deepEqual(values("Most sale in 2024 by product"), [["Chair", 950]]);
+  assert.deepEqual(
+    choices("Most sales in February 2024 where region = East").map((q) =>
+      values(q),
+    ),
+    [
+      [["B", 500]],
+      [["Desk", 500]],
+      [["2024-02", 500]],
+      [["Desk", 4]],
+      [["East", 500]],
+      [[500]],
+    ],
+  );
+  for (const q of [
+    "Most sales in February 2024 where region = East or North",
+    "Most sales in 2024 excluding refunds",
+    "Most sale in 2024 where region = East and",
+    "Most sales in 2024 by missing",
+  ])
+    assert.throws(
+      () => ask(q),
+      (e) => !e.sales,
+      q,
+    );
+});
+test("Sales choices preserve the date and amount selected by the user", (t) => {
+  const { choices, values } = setup(t, sheets.budget[0]);
+  const byDate = choices("Most sale in Q1 2025 where Region = West");
+  const byMetric = choices(byDate.find((q) => q.includes("Ship Date")));
+  const options = choices(byMetric.find((q) => q.includes("Net Sales")));
+  assert.ok(
+    options.every(
+      (q) =>
+        q.includes("Net Sales") &&
+        q.includes("Ship Date") &&
+        q.includes("West"),
+    ),
+  );
+  assert.deepEqual(
+    options.map((q) => values(q)),
+    [[[160]], [["2025-02", 160]], [["West", 160]], [[160]]],
+  );
+});
+test("Unidentified orders never turn into rows by accident, and Year is respected", (t) => {
+  const { choices, values, ask } = setup(
+    t,
+    "Year,Sale,City\n2025,5,Hill\n2024,100,View\n2025,6,Hill",
+  );
+  const options = choices("MOST SALE IN 2025");
+  assert.deepEqual(
+    options.map((q) => values(q)),
+    [[[6]], [["Hill", 11]], [[11]]],
+  );
+  assert.throws(() => ask("Largest order in 2025"), /Order ID/);
+  assert.deepEqual(values("Highest sale in 2025"), [[6]]);
+});

@@ -153,3 +153,57 @@ def test_blind_intake_and_scoring(tmp_path):
     assert result["totals"]["correct"] == 2
     assert result["totals"]["declined_correctly"] == 1
     assert "inventory" not in str(result)
+
+
+def test_sales_meanings_across_years():
+    """Rebuild each sales figure from raw line prices, independent of the SQL planner."""
+    years = ["2022", "2023", "2024", "2025"]
+    prompts = [f"MOST SALE IN {year}" for year in years]
+    menus = batch(prompts)
+    assert all(not answer["sql"] and len(answer["choices"]) == 6 for answer in menus)
+    variants = [
+        "most sales 2025",
+        "Most Sale in 2025?",
+        "What were the highest sales in 2025?",
+        "What was the largest order in 2025?",
+        "Which order had the most sales in 2025?",
+        "highest single sale in 2025",
+        "Most sale in 2025 by product",
+        "Most sales in 2025 excluding Texas",
+        "Most sale in 2026",
+        "Most sales in 2025 and 2024",
+    ]
+    answers = batch([q for menu in menus for q in menu["choices"]] + variants)
+    with closing(read_only(DB)) as db:
+        products = {i: name for i, name, *_ in db.execute("SELECT * FROM products")}
+        customers = {i: st for i, _, _, st in db.execute("SELECT * FROM customers")}
+        paid = {
+            oid: (date, customers[cid])
+            for oid, cid, date, status in db.execute("SELECT * FROM orders")
+            if status == "completed"
+        }
+        data = {year: [Counter() for _ in range(5)] for year in years}
+        for oid, pid, qty, price in db.execute("SELECT * FROM order_items"):
+            if oid not in paid:
+                continue
+            day, state = paid[oid]
+            order, product, month, units, states = data[day[:4]]
+            cents = price * qty
+            order[oid] += cents
+            product[products[pid]] += cents
+            month[day[:7]] += cents
+            units[products[pid]] += qty
+            states[state] += cents
+        for i, year in enumerate(years):
+            expected = []
+            for j, counts in enumerate(data[year]):
+                winner = min(counts, key=lambda k: (-counts[k], k))
+                expected.append((winner, counts[winner] if j == 3 else counts[winner] / 100))
+            expected.append((sum(data[year][0].values()) / 100,))
+            actual = [tuple(db.execute(a["sql"]).fetchone()) for a in answers[i * 6 : i * 6 + 6]]
+            assert actual == expected, year
+        checks = answers[-len(variants) :]
+        assert all(a["choices"] == menus[-1]["choices"] for a in checks[:3])
+        assert all(tuple(db.execute(a["sql"]).fetchone()) == expected[0] for a in checks[3:6])
+        assert tuple(db.execute(checks[6]["sql"]).fetchone()) == expected[1]
+        assert all(not a["sql"] and not a.get("choices") for a in checks[7:])
