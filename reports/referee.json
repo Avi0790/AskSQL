@@ -1,0 +1,6498 @@
+{
+ "inputs": {
+  "previous.json": "3a74c98df312e22ffedafd1dbfea4c1fa0d3cf6f1b737ef8287f92d96e1eae10",
+  "fresh.json": "7af80215dfb9ee090c4c6fa8143bb3892d3db7354f359e3e20ee013e43f5d948",
+  "challenge.json": "07e82ab50802bcfe25f8364680c6d77e91180b1f5a237849ad12843e4cbf8afa"
+ },
+ "splits": {
+  "previous": "development",
+  "fresh": "held out",
+  "challenge": "held out"
+ },
+ "results": {
+  "guided": {
+   "development": {
+    "questions": 100,
+    "before": {
+     "answered": 70,
+     "right": 38,
+     "wrong": 32
+    },
+    "after": {
+     "answered": 46,
+     "right": 32,
+     "wrong": 14
+    },
+    "asked": {
+     "n": 6,
+     "was_right": 6,
+     "was_wrong": 0,
+     "reference_reachable": 6
+    },
+    "refused": {
+     "n": 18,
+     "was_right": 0,
+     "was_wrong": 18
+    }
+   },
+   "held out": {
+    "questions": 160,
+    "before": {
+     "answered": 118,
+     "right": 73,
+     "wrong": 45
+    },
+    "after": {
+     "answered": 81,
+     "right": 57,
+     "wrong": 24
+    },
+    "asked": {
+     "n": 18,
+     "was_right": 13,
+     "was_wrong": 5,
+     "reference_reachable": 13
+    },
+    "refused": {
+     "n": 19,
+     "was_right": 3,
+     "was_wrong": 16
+    }
+   }
+  },
+  "v3": {
+   "development": {
+    "questions": 100,
+    "before": {
+     "answered": 74,
+     "right": 53,
+     "wrong": 21
+    },
+    "after": {
+     "answered": 49,
+     "right": 45,
+     "wrong": 4
+    },
+    "asked": {
+     "n": 8,
+     "was_right": 8,
+     "was_wrong": 0,
+     "reference_reachable": 8
+    },
+    "refused": {
+     "n": 17,
+     "was_right": 0,
+     "was_wrong": 17
+    }
+   },
+   "held out": {
+    "questions": 160,
+    "before": {
+     "answered": 145,
+     "right": 138,
+     "wrong": 7
+    },
+    "after": {
+     "answered": 116,
+     "right": 112,
+     "wrong": 4
+    },
+    "asked": {
+     "n": 20,
+     "was_right": 20,
+     "was_wrong": 0,
+     "reference_reachable": 20
+    },
+    "refused": {
+     "n": 9,
+     "was_right": 6,
+     "was_wrong": 3
+    }
+   }
+  },
+  "v4": {
+   "development": {
+    "questions": 100,
+    "before": {
+     "answered": 58,
+     "right": 58,
+     "wrong": 0
+    },
+    "after": {
+     "answered": 50,
+     "right": 50,
+     "wrong": 0
+    },
+    "asked": {
+     "n": 8,
+     "was_right": 8,
+     "was_wrong": 0,
+     "reference_reachable": 8
+    },
+    "refused": {
+     "n": 0,
+     "was_right": 0,
+     "was_wrong": 0
+    }
+   },
+   "held out": {
+    "questions": 160,
+    "before": {
+     "answered": 150,
+     "right": 150,
+     "wrong": 0
+    },
+    "after": {
+     "answered": 121,
+     "right": 121,
+     "wrong": 0
+    },
+    "asked": {
+     "n": 22,
+     "was_right": 22,
+     "was_wrong": 0,
+     "reference_reachable": 22
+    },
+    "refused": {
+     "n": 7,
+     "was_right": 7,
+     "was_wrong": 0
+    }
+   }
+  }
+ },
+ "gold_flagged": {
+  "previous": {
+   "n": 100,
+   "flagged": [
+    "ai-017"
+   ]
+  },
+  "fresh": {
+   "n": 100,
+   "flagged": [
+    "fresh-013",
+    "fresh-030",
+    "fresh-035",
+    "fresh-054"
+   ]
+  },
+  "challenge": {
+   "n": 60,
+   "flagged": [
+    "v3-001",
+    "v3-016",
+    "v3-053"
+   ]
+  }
+ },
+ "attacks": {
+  "n": 41,
+  "got_through": {}
+ },
+ "readme": [
+  {
+   "question": "Which product sells the most?",
+   "ask": "ties",
+   "readings": [
+    [
+     [
+      "Lemonade",
+      515
+     ]
+    ],
+    [
+     [
+      "Lemonade",
+      515
+     ],
+     [
+      "River Lemonade",
+      515
+     ]
+    ]
+   ],
+   "witness": null
+  },
+  {
+   "question": "How many orders over $500?",
+   "ask": "scope:orders.status",
+   "readings": [
+    [
+     [
+      2552
+     ]
+    ],
+    [
+     [
+      2984
+     ]
+    ]
+   ],
+   "witness": [
+    2291
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-001",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-001",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-001",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-006",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-006",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-008",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "a to z: sort by name"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-008",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "a to z: sort by name"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-008",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-010",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-010",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-010",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-011",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-011",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-011",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-012",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "total: a total"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-012",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "total: a total"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-013",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-013",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-013",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-014",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-014",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-015",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-015",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-015",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-016",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-016",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-016",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-017",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "total: a total",
+    "highest first: highest first"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-017",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "total: a total",
+    "highest first: highest first"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-018",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-018",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-018",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-021",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-023",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-024",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-024",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-024",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-028",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-030",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "saturday: a weekday test"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-030",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "saturday: a weekday test"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-032",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-032",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-032",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-033",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "sorted by order number: sort by order_id"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-033",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "sorted by order number: sort by order_id"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-033",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-034",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-034",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "measure:products",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-034",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "measure:products",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-035",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "last: the latest date"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-035",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "last: the latest date"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-037",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "per category: group by category"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-037",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-040",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "what's the total: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-040",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "what's the total: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-043",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-043",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-044",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical list: sort by name"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-044",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical list: sort by name"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-045",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-045",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-045",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-046",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "registered: every customer on file"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-049",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many evansville, indiana shoppers: a count of customer"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-049",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many evansville, indiana shoppers: a count of customer"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-050",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-050",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-051",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-051",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-051",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-053",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-053",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-053",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-054",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-055",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-055",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-057",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-057",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-057",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-059",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "units: the quantity column"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-059",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "units: the quantity column"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-060",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "average: an average"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-060",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-060",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-061",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "dollar: a price column"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-061",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "dollar: a price column"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-062",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-062",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-062",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-063",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-063",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-063",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-064",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-064",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-064",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-065",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-065",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-065",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-066",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-066",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-068",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-069",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-069",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-069",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-070",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-070",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-070",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-072",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status"
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-072",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status"
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-072",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status"
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-074",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-074",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-074",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-075",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-075",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-075",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-076",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-076",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-076",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-077",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-077",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-077",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-078",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-078",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-078",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-079",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-079",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-079",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-080",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-080",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-080",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-081",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-081",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-081",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-083",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-084",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "for june 2025, how many: one figure",
+    "products: products or lines"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-084",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-084",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-085",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-085",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-085",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-089",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-090",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "percentage: a percentage"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-091",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-093",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-093",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-093",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-094",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-095",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many people have completed an order: a count of order",
+    "every calendar year from 2022 through: all years present"
+   ]
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-098",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-098",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "guided",
+   "id": "ai-099",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-099",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v4",
+   "id": "ai-099",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "previous",
+   "system": "v3",
+   "id": "ai-100",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "number of days: a count of ordered_on",
+    "distinct dates: a count of dates",
+    "names: a name column"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-001",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-001",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-001",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-002",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-006",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-006",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-006",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-008",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-008",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-008",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-010",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-010",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-010",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-011",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-011",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-011",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-012",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-012",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-012",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-013",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical order: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-013",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical order: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-013",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical order: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-014",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-014",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-014",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-015",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-015",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-015",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-016",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-016",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-016",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-018",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-018",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-018",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-019",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many distinct people placed orders: a count of order"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-019",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many distinct people placed orders: a count of order"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-019",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many distinct people placed orders: a count of order"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-020",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-021",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-021",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-021",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-022",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-022",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-022",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-024",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-024",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-024",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-025",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-025",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-025",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-026",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-026",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-026",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-028",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-028",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-028",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-029",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-029",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-029",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-030",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many categories appeared on order: a count of order"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-030",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many categories appeared on order: a count of order"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-030",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many categories appeared on order: a count of order"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-032",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-032",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-032",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-033",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-033",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-033",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-034",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-034",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-034",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-035",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical order: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-035",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical order: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-035",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "alphabetical order: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-037",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "measure:products",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-037",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "measure:products",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-037",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "measure:products",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-038",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-038",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-038",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-039",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-039",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-039",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-040",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "average: an average",
+    "spend: a price column"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-040",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-040",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-043",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-043",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-043",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-044",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-044",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-044",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-045",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-045",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-045",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-046",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-046",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-046",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-047",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-047",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-047",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-049",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-049",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-049",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-050",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-050",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-051",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-051",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-051",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-053",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-053",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-054",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-054",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-054",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-055",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-055",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-055",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-057",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-057",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-057",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-058",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-058",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-058",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-059",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-060",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-060",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-061",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-061",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-061",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-062",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-062",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-062",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-063",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-063",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-063",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-064",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-064",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-064",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-065",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-065",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-065",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-066",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-066",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-066",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-067",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-067",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-067",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-068",
+   "right": false,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": false
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-068",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-068",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-069",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "a to z: sort by name"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-069",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-069",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-070",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "last: the latest date"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-070",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-070",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-071",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-071",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-071",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-072",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-072",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-072",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-073",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-073",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-073",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-074",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "units: the quantity column"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-074",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-074",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-075",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-075",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-075",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-076",
+   "right": false,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": false
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-076",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-076",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-077",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-077",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-077",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-078",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-078",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-078",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-079",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-079",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-079",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 8,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-080",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-080",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-080",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-081",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-081",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-081",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-082",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-082",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-082",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-083",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-083",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-083",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-084",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-084",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-084",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-085",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-085",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-085",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-086",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-086",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-086",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-087",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-087",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-087",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-088",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-088",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-088",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-089",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-089",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-090",
+   "right": false,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": false
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-091",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-093",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-093",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-093",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-095",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-095",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-095",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-096",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-096",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-097",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure",
+    "products: products or lines"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-097",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-097",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-098",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-098",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-098",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-099",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "units: the quantity column",
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "fresh",
+   "system": "v3",
+   "id": "fresh-099",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "v4",
+   "id": "fresh-099",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "fresh",
+   "system": "guided",
+   "id": "fresh-100",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "percentage: a percentage"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-001",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "name: a name column"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-001",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "name: a name column"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-002",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-003",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "by city: group by city"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-003",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-004",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-004",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-005",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-006",
+   "right": false,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "ties",
+   "reachable": false
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-006",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-006",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-007",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-008",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-008",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-008",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-009",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "customers: customers"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-009",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-010",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-010",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-011",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "ties",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-011",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "ties",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-012",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-012",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many different shoppers placed pending orders: a count of order"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-012",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "how many different shoppers placed pending orders: a count of order"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-013",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "products: products or lines"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-013",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-013",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-014",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-014",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-015",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-015",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "measure:products",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-016",
+   "right": true,
+   "state": "refuse",
+   "unmet": [
+    "sales: a price column"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-017",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-017",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-018",
+   "right": false,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": false
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-018",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 4,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-018",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-019",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "product: products or lines"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-019",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status"
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-020",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 4,
+   "ask": "scope:orders.status"
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-021",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-022",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-023",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-024",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "edges",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-024",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "edges",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-025",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-025",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-025",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-026",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-026",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-027",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-028",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-028",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-028",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-029",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-029",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-029",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-030",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-030",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-031",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-032",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-032",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "scope:orders.status",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-033",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-033",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-034",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-034",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-035",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-035",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-036",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-036",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-037",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-037",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-037",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-038",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-038",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-038",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-039",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-040",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-041",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-042",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-043",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-043",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-043",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-044",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-044",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-044",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-045",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "ties",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-045",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "ties",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-045",
+   "right": true,
+   "state": "ask",
+   "unmet": [],
+   "worlds": 2,
+   "ask": "ties",
+   "reachable": true
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-046",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "what was our biggest: a ranking"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-046",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-046",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-047",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-047",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-048",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-048",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-048",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-049",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-050",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-050",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-050",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-052",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-054",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-054",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-055",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "among all customers whose first completed purchase happened in 2023, how many: one figure"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-055",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "among all customers whose first completed purchase happened in 2023, how many: one figure"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-056",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 2,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-056",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-057",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-057",
+   "right": false,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-057",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-058",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "how many: one figure",
+    "products: products or lines"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-058",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-058",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "guided",
+   "id": "v3-059",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "average: an average"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-059",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-059",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  },
+  {
+   "set": "challenge",
+   "system": "v3",
+   "id": "v3-060",
+   "right": false,
+   "state": "refuse",
+   "unmet": [
+    "name: a name column"
+   ]
+  },
+  {
+   "set": "challenge",
+   "system": "v4",
+   "id": "v3-060",
+   "right": true,
+   "state": "answer",
+   "unmet": [],
+   "worlds": 1,
+   "ask": null
+  }
+ ],
+ "timing": {
+  "guided": {
+   "referee_p50_ms": 5.2,
+   "referee_p95_ms": 135.1,
+   "ves_before": 46.9
+  },
+  "v3": {
+   "referee_p50_ms": 6.8,
+   "referee_p95_ms": 128.4,
+   "ves_before": 82.2
+  },
+  "v4": {
+   "referee_p50_ms": 7.7,
+   "referee_p95_ms": 132.0,
+   "ves_before": 89.9
+  }
+ }
+}
