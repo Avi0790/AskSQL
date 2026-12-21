@@ -5,10 +5,12 @@ const spec = JSON.parse($("spec").textContent),
   composer = JSON.parse($("composer").textContent);
 const predict = createRetail(spec, composer);
 const intentModel = JSON.parse($("intent").textContent);
-const withModel = createSheetPlanner(intentModel);
-const noModel = createSheetPlanner(intentModel, () => ({
-  probs: intentModel.labels[0].map((label) => Number(label === "clarify")),
-}));
+const withModel = adaptSheetPlan(createSheetPlanner(intentModel));
+const noModel = adaptSheetPlan(
+  createSheetPlanner(intentModel, () => ({
+    probs: intentModel.labels[0].map((label) => Number(label === "clarify")),
+  })),
+);
 let SQLlib,
   activeFile = null;
 const own = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
@@ -313,6 +315,13 @@ function run() {
     let out;
     $("follow").hidden = true;
     if (activeFile) {
+      if (
+        activeFile.nested &&
+        /^(?:(?:and|now|then) )*(?:by|group|break|split) /i.test(q)
+      )
+        throw Error(
+          "This result uses a total per ID. Open the underlying totals or start a new grouped calculation.",
+        );
       const follow = expandFollowup(q, activeFile.columns, activeFile.previous);
       const plan = $("modelOn").checked ? withModel : noModel;
       out = plan(follow || q, activeFile.columns);
@@ -331,6 +340,7 @@ function run() {
       if (tracked && activeFile.previous !== out.canonical) {
         activeFile.before = activeFile.previous;
         activeFile.previous = out.canonical;
+        activeFile.nested = Boolean(out.breakdown);
       }
       $("methodBadge").className = "tag" + (out.decision ? " learned" : "");
       $("methodBadge").textContent = out.decision
@@ -463,15 +473,18 @@ function outcome(m) {
   return m.both ? "both" : !m.sql ? "skip" : !m.valid ? "invalid" : "wrong";
 }
 function summary() {
-  const isFile = $("study").value === "files";
+  const transfer = $("study").value === "transfer";
+  const isFile = transfer || $("study").value === "files";
   $("fileBench").hidden = !isFile;
   $("retailBench").hidden = isFile;
   $("evalLabel").textContent = isFile
     ? "Evaluation / File questions"
     : "Evaluation / Two stores";
   if (isFile) {
-    $("intro").textContent =
-      "60 spreadsheet questions across customer support, freight and marketing. We test what the trained model changes and how it compares with simpler alternatives.";
+    renderSheetEvaluation(transfer);
+    $("intro").textContent = transfer
+      ? "We tested 56 questions on eight fictional spreadsheets. Each question has to work with two sets of rows and column names."
+      : "60 spreadsheet questions across customer support, freight and marketing. We test what the trained model changes and how it compares with simpler alternatives.";
     return;
   }
   const d = studies[$("study").value],
@@ -601,7 +614,6 @@ for (const [id, step] of [
       ($("case").selectedIndex + step + active.length) % active.length;
     renderCase();
   };
-summary();
 for (let i = 0; i < 40; i++) {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute(
@@ -633,6 +645,17 @@ function downloadLocal(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 2500);
 }
 const exampleCsv = exampleSheet();
+const orderCsv = [
+  "Order ID,Order Date,Region,Item Name,Qty,Revenue",
+  "A-01,2025-02-28,East,Desk,4,800",
+  "A-02,2025-03-01,West,Lamp,2,120",
+  "A-02,2025-03-01,West,Chair,2,430",
+  "A-03,2025-03-08,East,Desk,2,500",
+  "A-04,2025-03-14,South,Chair,4,720",
+  "A-05,2025-03-31,East,Lamp,5,350",
+  "A-06,2025-04-01,South,Desk,4,960",
+].join("\r\n");
+const orderQuestion = "How many orders over $500 in March 2025?";
 $("sample").onclick = () =>
   downloadLocal("AskSQL-example.csv", exampleCsv, "text/csv;charset=utf-8");
 const demoIntro = $("guide").textContent,
@@ -705,14 +728,43 @@ function fileControls(table, instant = false) {
       "What does " + tick(metric) + " add up to?",
     ]);
   else options.push(["Ask the model", "How many records do I have?"]);
+  if (instant === "orders") {
+    options.splice(
+      1,
+      options.length - 1,
+      ["Orders over $500", orderQuestion],
+      ["Count orders", "How many orders in March 2025?"],
+      ["Average order", "Average sales per order in March 2025"],
+      ["By region", "Total sales by region in March 2025"],
+      ["Top product", "Which product sold the most units in March 2025?"],
+    );
+    $("sampleQuestion").textContent =
+      "Each row is an order line. Order A-02 has two lines.";
+  } else if (
+    date &&
+    columns.filter((c) => c.kind === "date").length === 1 &&
+    date.examples.length &&
+    metric
+  ) {
+    const [year, month] = date.examples[0].split("-");
+    const period =
+      new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        timeZone: "UTC",
+      }).format(new Date(year + "-" + month + "-01T00:00:00Z")) +
+      " " +
+      year;
+    options.splice(2, 0, [period, "Sum " + tick(metric) + " in " + period]);
+  }
   samples = options;
-  $("sampleQuestion").textContent =
-    "Try typing “" +
-    options.at(-1)[1] +
-    "”. " +
-    (metric
-      ? "Add a filter such as “where " + tick(metric) + " > 0”."
-      : "Use “where " + tick(columns[0]) + " is not blank” to filter.");
+  if (instant !== "orders")
+    $("sampleQuestion").textContent =
+      "Try typing “" +
+      options.at(-1)[1] +
+      "”. " +
+      (metric
+        ? "Add a filter such as “where " + tick(metric) + " > 0”."
+        : "Use “where " + tick(columns[0]) + " is not blank” to filter.");
   $("schemaTitle").textContent =
     "Inspect " + columns.length + " columns · types, blanks and sample values";
   $("schema").replaceChildren(
@@ -759,12 +811,16 @@ function fileControls(table, instant = false) {
   );
   $("sheet").value = activeFile.index;
   $("fileInfo").hidden = $("remove").hidden = false;
-  $("sample").hidden = $("instant").hidden = true;
+  $("sample").hidden = $("orderExample").hidden = $("instant").hidden = true;
   $("modelOn").checked = true;
   prepareOverview(table, metric, dim, date);
   renderSamples();
   askSample(
-    instant ? "Which Region brought in the most Sales?" : samples[0][1],
+    instant === "orders"
+      ? orderQuestion
+      : instant
+        ? "Which Region brought in the most Sales?"
+        : samples[0][1],
   );
 }
 let loadId = 0;
@@ -822,8 +878,13 @@ function resetStore() {
   $("sourceName").textContent = demoSource;
   $("guide").textContent = demoIntro;
   $("fileInfo").hidden = $("remove").hidden = $("sheet").hidden = true;
-  $("sample").hidden = $("instant").hidden = $("open").disabled = false;
-  if (location.hash === "#sample") history.replaceState(null, "", "#lab");
+  $("sample").hidden =
+    $("orderExample").hidden =
+    $("instant").hidden =
+    $("open").disabled =
+      false;
+  if (["#sample", "#orders"].includes(location.hash))
+    history.replaceState(null, "", "#lab");
   $("open").textContent = "↑  Open file";
   samples = demoSamples;
   renderSamples();
@@ -831,7 +892,10 @@ function resetStore() {
 }
 async function loadLocal(file, index = 0, instant = false) {
   const token = ++loadId;
-  $("instant").disabled = $("open").disabled = true;
+  $("orderExample").disabled =
+    $("instant").disabled =
+    $("open").disabled =
+      true;
   $("open").textContent = "Reading…";
   $("fileError").hidden = true;
   try {
@@ -881,7 +945,10 @@ async function loadLocal(file, index = 0, instant = false) {
     $("fileError").hidden = false;
   } finally {
     if (token === loadId) {
-      $("instant").disabled = $("open").disabled = false;
+      $("orderExample").disabled =
+        $("instant").disabled =
+        $("open").disabled =
+          false;
       $("open").textContent = activeFile ? "↑  Replace file" : "↑  Open file";
     }
   }
@@ -960,7 +1027,9 @@ $("survey").onsubmit = (e) => {
   $("saved").textContent =
     "Your download is ready. Please share the JSON file privately with the person who invited you.";
 };
-const fileReport = JSON.parse($("fileScores").textContent);
+const oldFileReport = JSON.parse($("fileScores").textContent);
+const transferReport = JSON.parse($("transferScores").textContent);
+let fileReport;
 const firstScores = JSON.parse($("pilot").textContent);
 const fileMethods = {
   v4: "V4 rules",
@@ -970,12 +1039,18 @@ const fileMethods = {
   keywords: "Keywords",
   v5: "V5 transformer",
 };
-function renderSheetEvaluation() {
+function renderSheetEvaluation(transfer) {
+  fileReport = transfer ? transferReport : oldFileReport;
+  $("transferGuide").hidden = !transfer;
+  $("oldGuide").hidden = transfer;
+  const entries = transfer
+    ? { v5: "Original v5", off: "Model off", keywords: "Keywords", v51: "V5.1" }
+    : fileMethods;
   const { results, cases, answerable, unanswerable, incremental } = fileReport;
   const total = cases.length;
   $("fileBars").replaceChildren();
   $("fileStats").replaceChildren();
-  for (const [id, label] of Object.entries(fileMethods)) {
+  for (const [id, label] of Object.entries(entries)) {
     const s = results[id],
       row = $("fileStats").insertRow();
     for (const value of [
@@ -987,7 +1062,7 @@ function renderSheetEvaluation() {
       s.changedSQL,
     ])
       row.append(el("td", value));
-    if (["off", "fixed", "keywords", "v5"].includes(id)) {
+    if (transfer || ["off", "fixed", "keywords", "v5"].includes(id)) {
       const wrap = el("div", "", "barline"),
         track = el("div", "", "track"),
         bar = el("div", "", "fill");
@@ -1001,37 +1076,58 @@ function renderSheetEvaluation() {
       $("fileBars").append(wrap);
     }
   }
-  $("fileBreakdown").textContent =
-    "V5 matched " +
-    results.v5.matched +
-    " of " +
-    answerable +
-    " answerable questions and declined " +
-    results.v5.declined +
-    ". It declined " +
-    results.v5.safe +
-    " of " +
-    unanswerable +
-    " questions that needed clarification. Turning the model on added " +
-    incremental.length +
-    " correct answers. A separate keyword classifier tied the model.";
-  $("firstRun").textContent =
-    "On the first run, v5 and the keyword classifier each matched " +
-    firstScores.v5.matched +
-    "/" +
-    answerable +
-    ". We fixed year filters and “filled in” in the shared parser. The results above are replays on those same " +
-    total +
-    " questions.";
+  if (transfer) {
+    $("fileBreakdown").textContent =
+      "The updated parser raised matches from " +
+      results.v5.matched +
+      " to " +
+      results.v51.matched +
+      " out of " +
+      answerable +
+      ". The keyword alternative matched " +
+      results.keywords.matched +
+      ". The update declined " +
+      results.v51.safe +
+      " of " +
+      unanswerable +
+      " requests that needed clarification.";
+    $("firstRun").textContent =
+      "We used these questions to develop v5.1. The model weights are unchanged. This score covers only the examples here. Independent user testing is pending.";
+  } else {
+    $("fileBreakdown").textContent =
+      "V5 matched " +
+      results.v5.matched +
+      " of " +
+      answerable +
+      " answerable questions and declined " +
+      results.v5.declined +
+      ". It declined " +
+      results.v5.safe +
+      " of " +
+      unanswerable +
+      " questions that needed clarification. Turning the model on added " +
+      incremental.length +
+      " correct answers. A separate keyword classifier tied the model.";
+    $("firstRun").textContent =
+      "On the first run, v5 and the keyword classifier each matched " +
+      firstScores.v5.matched +
+      "/" +
+      answerable +
+      ". We fixed year filters and “filled in” in the shared parser. The results above are replays on those same " +
+      total +
+      " questions.";
+  }
   $("fileCase").replaceChildren(
     ...cases.map((c, i) => new Option(c.key + " · " + c.question, i)),
   );
   $("fileMethod").replaceChildren(
-    ...Object.entries(fileMethods).map(([id, label]) => new Option(label, id)),
+    ...Object.entries(entries).map(([id, label]) => new Option(label, id)),
   );
-  $("fileMethod").value = "v5";
+  $("fileMethod").value = transfer ? "v51" : "v5";
   $("fileCase").value = String(
-    cases.findIndex((c) => c.methods.v5.results[0].route === "learned"),
+    transfer
+      ? 1
+      : cases.findIndex((c) => c.methods.v5.results[0].route === "learned"),
   );
   $("fileCase").onchange = $("fileMethod").onchange = renderSheetCase;
   renderSheetCase();
@@ -1050,9 +1146,16 @@ function renderSheetCase() {
   }[method.verdict];
   $("fileVerdict").textContent =
     verdict + (a.operation ? " · " + a.operation : "");
-  $("fileSql").textContent = a.sql || a.reason;
+  const pairText = (items) =>
+    items[0] === items[1]
+      ? items[0]
+      : "Table A · " + items[0] + "\n\nTable B · " + items[1];
+  $("fileSql").textContent = pairText(
+    method.results.map((r) => r.sql || r.reason),
+  );
   $("fileReference").textContent =
-    c.reference || "Ask for clarification or decline.";
+    (c.reference && c.references ? pairText(c.references) : c.reference) ||
+    "Ask for clarification or decline.";
   const result = (rows) =>
     rows
       .map(
@@ -1068,7 +1171,7 @@ function renderSheetCase() {
     ? result(c.expected)
     : "No query expected.";
 }
-renderSheetEvaluation();
+summary();
 
 function questionBtn(label, text = label) {
   const btn = el("button", label, "small");
@@ -1089,6 +1192,8 @@ function setFollowups(out) {
     return;
   const cols = activeFile.columns;
   const filter = splitCondition(out.canonical)[1];
+  if (out.breakdown)
+    box.append(questionBtn("Inspect totals by ID", out.breakdown));
   const category = cols.find(
     (c) => c.kind === "text" && c.values.length > 1 && c.values.length < 40,
   );
@@ -1099,6 +1204,7 @@ function setFollowups(out) {
       !out.canonical.toLowerCase().includes(c.name.toLowerCase()),
   );
   if (
+    !out.breakdown &&
     /^(?:sum|average|minimum|maximum|count|total) /i.test(out.canonical) &&
     nextGroup &&
     !/\b(in|during|for) \d\d\d\d$/i.test(out.canonical)
@@ -1277,19 +1383,29 @@ $("modelOn").onchange = () => {
   }
   run();
 };
-function openExample() {
+function openExample(orders = false) {
   if (!storeDB) return;
-  const file = new File([exampleCsv], "AskSQL-example.csv", {
-    type: "text/csv",
-  });
-  return loadLocal(file, 0, true);
+  const file = new File(
+    [orders ? orderCsv : exampleCsv],
+    orders ? "AskSQL-orders.csv" : "AskSQL-example.csv",
+    {
+      type: "text/csv",
+    },
+  );
+  return loadLocal(file, 0, orders ? "orders" : true);
 }
-$("instant").onclick = openExample;
+$("instant").onclick = () => openExample();
+$("orderExample").onclick = () => openExample(true);
 
 function hashView() {
   if (!["#questions", "#sheet-questions"].includes(location.hash)) {
     switchView(location.hash === "#evaluation");
-    if (location.hash === "#sample" && storeDB && !activeFile) openExample();
+    if (
+      ["#sample", "#orders"].includes(location.hash) &&
+      storeDB &&
+      !activeFile
+    )
+      openExample(location.hash === "#orders");
     return;
   }
   const spreadsheet = location.hash === "#sheet-questions";
@@ -1316,11 +1432,16 @@ initSqlJs({ wasmBinary: bytes($("wasm").textContent) })
     storeDB = new SQL.Database(bytes($("db").textContent));
     storeDB.run("PRAGMA query_only=ON");
     $("status").textContent = "Running locally";
-    $("instant").disabled = $("ask").disabled = $("open").disabled = false;
+    $("orderExample").disabled =
+      $("instant").disabled =
+      $("ask").disabled =
+      $("open").disabled =
+        false;
     for (const b of $("examples").querySelectorAll("button"))
       b.disabled = false;
     resizeInput();
-    if (location.hash === "#sample") openExample();
+    if (["#sample", "#orders"].includes(location.hash))
+      openExample(location.hash === "#orders");
     else run();
   })
   .catch((e) => {

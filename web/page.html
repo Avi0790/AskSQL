@@ -224,7 +224,7 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <body>
 <header class="top">
 <nav class="wrap" aria-label="Main">
-<div class="brand"><svg aria-hidden="true" width="29" height="30" viewBox="0 0 32 32" fill="none" stroke="#c2f591" stroke-linejoin="round" stroke-width="2.2"><path d="M2 8 16 2 30 8 16 14Z" fill="#c2f591"/><path d="M2 13V17L16 23 30 17V13M2 21V24L16 30 30 24V21"/></svg>AskSQL <span class="ver">v5</span></div>
+<div class="brand"><svg aria-hidden="true" width="29" height="30" viewBox="0 0 32 32" fill="none" stroke="#c2f591" stroke-linejoin="round" stroke-width="2.2"><path d="M2 8 16 2 30 8 16 14Z" fill="#c2f591"/><path d="M2 13V17L16 23 30 17V13M2 21V24L16 30 30 24V21"/></svg>AskSQL <span class="ver">v5.1</span></div>
 <div class="tabs"><button id="labTab" aria-controls="lab" aria-pressed="true">Query lab</button><button id="benchTab" aria-controls="bench" aria-pressed="false">Evaluation</button></div>
 <span class="status"><i class="dot"></i><span id="status">Loading locally</span></span>
 </nav>
@@ -241,7 +241,8 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <select id="sheet" aria-label="Worksheet" hidden></select>
 <button id="remove" hidden>Remove file</button>
 <span class="hint">CSV, TSV or XLSX · stays in this tab</span>
-<button id="instant" disabled>Try sample spreadsheet →</button>
+<button id="instant" disabled>Try sample spreadsheet</button>
+<button id="orderExample" disabled>Explore orders →</button>
 <button id="sample">Get sample CSV</button>
 </div>
 <div id="fileError" role="alert" hidden></div>
@@ -306,6 +307,9 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <h3>What the file model does</h3>
 <p>Direct instructions like “Sum Sales by Region” use the spreadsheet grammar. For other supported phrasing, a small transformer reads your question with column names replaced by placeholders. It chooses a calculation. The compiler checks the fields, filters and requested grouping before querying the file. Turn off <b>Use file model</b> to compare the same question. A strong model score can still be wrong.</p>
 <p>Try “Which Region brought in the most Sales?” on the sample. For a follow-up, ask “Sum Sales”, then “By Product”, then “What about West?”. The previous successful file question supplies context. Open a new file or remove it to clear that context. The overview always covers the complete sheet.</p>
+<h3>Dates, orders and column names</h3>
+<p>Ask “Total sales by region in March 2025” or “Sum expenses in Q1 2025”. Date ranges include both endpoints. If a file has two dates, add “using Ship Date”. Similar names like Qty and Quantity can match across files. Review the matched columns in the calculation.</p>
+<p>With Order ID and a sales amount per line, try “How many orders over $500?” or “Average sales per order”. AskSQL totals the matching lines per order before comparing. Use “How many SKUs?” to count unique identifiers and “Count rows” to include repeats. Blank identifiers are skipped. Repeated whole-order amounts can overstate a total.</p>
 <h3>Use your own data</h3>
 <p>Open or drop a UTF-8 CSV, TSV or Excel .xlsx file with a single header row. Pick one sheet at a time. Use unique column names and plain values. Export formulas as values first. Limits are 12 MB, 100,000 data rows, 100 columns and one million cells.</p>
 <p>Use your column names in place of Sales and Region. Try “Average Sales by Region”, “Top 3 Region by Sales”, “Count distinct Product” or “Sum Sales where Region = East and Sales &gt; 100”. Use backticks around tricky column names. For dates try “Sales by month of Order Date”. Joins, forecasts and open-ended explanations are outside this file grammar.</p>
@@ -324,7 +328,7 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <div class="hero benchHero">
 <div class="wrap">
 <div class="row between break"><div class="kicker" id="evalLabel">Evaluation &nbsp; / &nbsp; File questions</div>
-<select id="study" aria-label="Question set"><option value="files">V5 · spreadsheets</option><option value="challenge">60 questions · challenge</option><option value="fresh">100 earlier questions · set B</option><option value="previous">100 earlier questions · set A</option></select></div>
+<select id="study" aria-label="Question set"><option value="transfer">V5.1 · new spreadsheets</option><option value="files">V5 · original spreadsheets</option><option value="challenge">60 questions · challenge</option><option value="fresh">100 earlier questions · set B</option><option value="previous">100 earlier questions · set A</option></select></div>
 <h1>How often was it right?</h1>
 <p id="intro"></p>
 </div></div>
@@ -332,10 +336,10 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <div id="fileBench">
 <div class="card board">
 <div><h2>Matched on both versions of the data</h2><div id="fileBars"></div></div>
-<div><p id="fileBreakdown"></p><p class="mini" style="margin-top:10px">These are AI-written development questions. Each topic has two fictional tables with the same headers and different data. A full match on both is required.</p></div>
+<div><p id="fileBreakdown"></p><p class="mini" style="margin-top:10px">These are AI-written development questions. For each question, the answer must match the reference on both fictional tables. The tables have different rows and sometimes different column names.</p></div>
 </div>
 <div class="card" id="fileComparison">
-<h2>What changes when the prediction changes?</h2>
+<h2>How do the methods compare?</h2>
 <div class="viewer"><table><thead><tr><th>Method</th><th>Correct</th><th>Wrong</th><th>Declined</th><th>Safe declines</th><th>SQL changes vs v5</th></tr></thead><tbody id="fileStats"></tbody></table></div>
 <p id="firstRun" class="mini"></p>
 </div>
@@ -349,7 +353,8 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 </div>
 </div>
 <details class="panel"><summary>What the comparison measures</summary><div class="body">
-<p>V4 runs the original spreadsheet rules. V5 tries direct instructions, then asks a local transformer for the operation on less structured questions. The other controls keep the v5 column matcher, compiler and validation fixed. They disable the model, force a sum, choose its least likely class or use a separate keyword classifier.</p>
+<p id="transferGuide">V5.1 adds date filters, names for equivalent columns and distinct ID counts. The model weights stayed the same. “Model off” and “Keywords” use the same v5.1 file parser. The data and questions are fictional development checks. The comparison is specific to these files.</p>
+<p id="oldGuide">V4 runs the original spreadsheet rules. V5 tries direct instructions, then asks a local transformer for the operation on less structured questions. The other controls keep the v5 column matcher, compiler and validation fixed. They disable the model, force a sum, choose its least likely class or use a separate keyword classifier.</p>
 <p>Correct, wrong and declined refer to answerable questions. Safe declines count requests designed to require clarification. A SQL change includes switching between a query and a refusal. The test author knew the design. These checks cannot measure performance on real users’ files.</p>
 <p><a href="#sheet-questions">Contribute spreadsheet questions →</a> &nbsp; For the historical store evaluation, switch the question set above. <a href="#questions">Contribute a retail question →</a></p></div></details>
 </div>
@@ -408,10 +413,11 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 </section>
 </main>
 <div class="wrap"><footer>
-<div class="row between break"><span>AskSQL &nbsp; · &nbsp; Local spreadsheet model &nbsp; · &nbsp; SQLite</span><span>Offline edition &nbsp; / &nbsp; v5.0</span></div>
+<div class="row between break"><span>AskSQL &nbsp; · &nbsp; Local spreadsheet model &nbsp; · &nbsp; SQLite</span><span>Offline edition &nbsp; / &nbsp; v5.1</span></div>
 <details><summary>sql.js 1.13.0 license and authors</summary><pre>__LICENSE__</pre></details>
 </footer></div>
 <script type="application/json" id="intent">__INTENT__</script>
+<script type="application/json" id="transferScores">__TRANSFER__</script>
 <script type="application/json" id="fileScores">__FILE_STUDY__</script>
 <script type="application/json" id="pilot">__FILE_PILOT__</script>
 <script type="application/json" id="spec">__SPEC__</script>
