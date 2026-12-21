@@ -20,7 +20,7 @@ Ask “Tell me about Sales”. Choose the sum from the clarification buttons. As
 
 ## 1:35–2:00 · The test
 
-Open [Evaluation](https://avi0790.github.io/AskSQL/#evaluation). Each answer needed to match reference SQL on two versions of the data. The model answered 46 of 48 answerable development questions correctly, against 12 with the model disabled. A keyword alternative also matched 46. Both declined all 12 unsupported requests. An independent test with people who have never seen these prompts is the next step.
+Open [Evaluation](https://avi0790.github.io/AskSQL/#evaluation) and choose **V5 · original spreadsheets**. Each answer needed to match reference SQL on two versions of the data. The model answered 46 of 48 answerable development questions correctly, against 12 with the model disabled. A keyword alternative also matched 46. Both declined all 12 unsupported requests. An independent test with people who have never seen these prompts is the next step.
 
 ## Questions to prepare for
 
@@ -33,3 +33,7 @@ Open [Evaluation](https://avi0790.github.io/AskSQL/#evaluation). Each answer nee
 **How can this fail?** The vocabulary is small. Unrecognized words can trigger a refusal. A plausible interpretation can still choose the wrong operation. Confirm the generated calculation and check source rows. Never promise general chat, verified business savings or accuracy on other people's files.
 
 **How was this built?** The implementation, training examples, tests and documentation used AI coding assistance. Be clear about the work you personally did and the parts you can explain. Keep all employer and client data out of your demo.
+
+## Optional check with a new spreadsheet
+
+Open the [order lines](https://avi0790.github.io/AskSQL/#orders) in a fresh tab. The March question returns two orders over $500. Select **Inspect totals by ID**. A-02 contributes $120 and $430 on two lines, which together qualify. A-03 is exactly $500 and falls outside the threshold. Point out that the rules handled this calculation. The v5.1 evaluation uses AI-written questions we used during development. The model and keyword versions both matched 40 of 40 answerable questions on both files.

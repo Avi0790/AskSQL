@@ -1,8 +1,8 @@
 # Independent question studies
 
-**Status — awaiting submissions.** The v5 spreadsheet comparison uses 60 AI-written requests. The older store comparison uses 260. Neither set represents independent users.
+**Status — awaiting submissions.** The v5.1 spreadsheet comparison uses 56 AI-written requests and the original v5 study uses 60. The older store comparison uses 260. These sets do not represent independent users.
 
-## Spreadsheet study for v5
+## Spreadsheet study for v5.1
 
 Record the release commit. Invite 5–10 people who have not seen the demo or examples to use only the [spreadsheet form](https://avi0790.github.io/AskSQL/#sheet-questions). Avoid suggesting any example questions. A short invitation follows.
 
@@ -27,7 +27,7 @@ Intake copies only the text and intent. It rejects identical submissions, record
 node tools/sheet_human.mjs score experiment/sheet-labels.json > experiment/sheet-outcomes.json
 ```
 
-Report the number of people, the raw denominators and every method’s counts. Separate declined answerable questions from correct refusals. The scorer compares all six approaches on the same six-row sample. This single-table study cannot measure generalization across files. Manually check any suspicious matches and document accidental ties. Keep later fixes separate and recruit new participants for the next independent round.
+Report the number of people, the raw denominators and every method’s counts. Separate declined answerable questions from correct refusals. The scorer compares the original six methods plus three v5.1 variants on the same six-row sample. The three new variants use the original trained classifier, no classifier or a keyword classifier with the same updated parser. Use the original release to score labels prepared with an earlier code hash. This single-table study cannot measure generalization across files. Manually check any suspicious matches and document accidental ties. Keep later fixes separate and recruit new participants for the next independent round.
 
 ## Earlier retail study
 
