@@ -68,6 +68,16 @@ function writeSQL(q, target) {
     ),
   );
 }
+// Ties need every row past the last one shown, not the 100-row preview.
+function tieNote(sql) {
+  const found = findTies(sql, (query) => {
+    const result = (activeFile?.db || storeDB).exec(query)[0];
+    return { cols: result?.columns ?? [], rows: result?.values ?? [] };
+  });
+  return tieMessage(found, (value, col) =>
+    activeFile ? numeric.format(value) : display(value, col),
+  );
+}
 function readRows(sql) {
   const query = (activeFile?.db || storeDB).prepare(sql);
   try {
@@ -344,6 +354,8 @@ function showSalesOptions(error, original) {
       el("strong", amount, "metric"),
     );
     if (text) button.append(el("span", text, "salesName"));
+    const tie = tieNote(answer.sql);
+    if (tie) button.append(el("span", tie, "salesName"));
     button.onclick = () => {
       askSample(question);
       if (!$("output").hidden) {
@@ -434,6 +446,9 @@ function run() {
       setFollowups(out);
     }
     showRows(data, out.label);
+    const tie = tieNote(out.sql);
+    $("ties").textContent = tie;
+    $("ties").hidden = !tie;
     writeSQL(out.sql, $("sql"));
     explain(out);
     $("output").hidden = $("inside").hidden = false;
