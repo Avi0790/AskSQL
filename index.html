@@ -72,6 +72,18 @@ td.num{text-align:right;font-family:var(--mono)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.62 var(--mono);tab-size:2}
 #sql{margin-top:17px;color:#e0f1ed}
 .kw{color:#baf690}.str{color:#ffc998}
+#salesAnswers .mini{margin:3px 0 0}
+.salesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.salesGrid button{display:flex;flex-direction:column;text-align:left;align-items:stretch;gap:3px;padding:15px 17px;border:1px solid #d6e5db;border-radius:10px;background:#f6faf6;min-width:0;overflow-wrap:anywhere}
+.salesGrid button:hover,.salesGrid button:focus-visible{background:#ecf8df;border-color:#82b289}
+.salesTitle{color:var(--brand);font-size:13px;line-height:1.4}
+.salesTitle::after{content:'→';float:right;font-size:16px;line-height:1}
+.salesGrid strong{font-size:24px;letter-spacing:-.035em}
+.salesName{color:var(--muted);font-weight:500;font-size:14px}
+#backToSales:not(:empty){margin-bottom:12px}
+#backToSales button{background:white;color:var(--brand)}
+@media(max-width:850px){.salesGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.salesGrid{grid-template-columns:1fr;gap:8px}.salesGrid button{padding:11px 13px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}.salesGrid strong{font-size:18px;grid-area:1/2/3/3;max-width:38vw}.salesTitle::after{display:none}.salesName{font-size:13px}}
 #warning{background:#fff5e8;border-color:#ebc39f;color:#753c10;padding:20px 24px}
 details.panel{margin-top:18px}
 summary{list-style:none;font-weight:600;padding:17px 24px;display:flex;align-items:center;gap:13px}
@@ -263,6 +275,8 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <label class="modelToggle"><input type="checkbox" id="modelOn" checked> Use file model</label></div>
 <div id="follow" class="row break" hidden></div>
 <div id="spot"></div>
+<div id="salesAnswers" class="card" aria-live="polite" hidden></div>
+<div id="backToSales"></div>
 <div id="warning" class="card" role="alert" hidden></div>
 <div class="pair" id="output">
 <article class="card" id="answer" aria-live="polite">
@@ -314,6 +328,8 @@ form{display:grid;grid-template-columns:1fr;gap:7px;padding:10px;margin-top:16px
 <p>Open or drop a UTF-8 CSV, TSV or Excel .xlsx file with a single header row. Pick one sheet at a time. Use unique column names and plain values. Export formulas as values first. Limits are 12 MB, 100,000 data rows, 100 columns and one million cells.</p>
 <p>Use your column names in place of Sales and Region. Try “Average Sales by Region”, “Top 3 Region by Sales”, “Count distinct Product” or “Sum Sales where Region = East and Sales &gt; 100”. Use backticks around tricky column names. For dates try “Sales by month of Order Date”. Joins, forecasts and open-ended explanations are outside this file grammar.</p>
 <p>Files are read into a temporary in-memory SQLite database. Remove the file or close the tab to clear it. CSV exports contain only the displayed rows. Any files you download remain on your device.</p>
+<h3>What counts as a top sale?</h3>
+<p>Ask “Most sale in 2025” to compare the largest order, the top product, the best month and other sales figures. Choose any result to see its SQL. Use “Largest order in 2025” for the single biggest order. On a spreadsheet, order totals assume one line amount per row. Without an order ID, AskSQL labels the largest individual row separately.</p>
 <h3>One synthetic store, four tables</h3>
 <p>Try asking about a price, receipt, customer, sales period or product ranking. Use a calendar date between 2022 and 2025 or an order number from 1 through 20,000. Completed orders count toward sales. Prices in the database use cents.</p>
 <div class="viewer"><table><thead><tr><th>Table</th><th>Rows</th><th>Fields</th></tr></thead>
@@ -2531,6 +2547,13 @@ const placeholders = new Set(
 function validateLegacy(q, p, parsed) {
   const { sql, plan } = p,
     s = parsed.slots;
+  if (
+    p.label === "average_order" &&
+    /\b(?:most|highest|largest|biggest|top|max(?:imum)?)\b/.test(q)
+  )
+    need(
+      "I can’t apply this ranking to an order average. Try “Largest order in 2025”.",
+    );
   const months =
     "january february march april may june july august september october november december".split(
       " ",
@@ -2790,7 +2813,110 @@ function validateLegacy(q, p, parsed) {
   return p;
 }
 
+// A superlative needs a unit of comparison. Offer multiple fully scoped
+// queries instead of letting the nearest template silently choose a total.
+function retailSalesRanking(q, parsed, datePattern) {
+  if (!/\b(?:most|highest|biggest|largest|top|maximum|max|best)\b/.test(q))
+    return;
+  let core = q
+    .replace(/[?!.]+$/, "")
+    .trim()
+    .replace(
+      /^(?:please )?(?:show (?:me )?|give me |what (?:was|is|were|are) |which was |what's )?(?:the )?/,
+      "",
+    );
+  const date = core.match(datePattern);
+  if (date) core = core.replace(date[0], "");
+  const tail = date ? " in " + date[1] : "";
+  const isOrder =
+    /^(?:which|what) (?:order|transaction) (?:(?:was|is) (?:the )?(?:largest|biggest|most expensive)|(?:had|has|generated) (?:the )?(?:highest|largest|biggest|most) (?:order value|total|sales?|revenue))$/.test(
+      core,
+    ) ||
+    /^(?:(?:largest|highest|biggest|maximum|max|most expensive|highest[- ]value|top) (?:single )?(?:order|transaction|purchase|sale)(?: (?:value|total|by (?:sales|revenue|value)))?|most (?:expensive )?single sale)$/.test(
+      core,
+    );
+  const ranking = core.match(
+    /^(?:most|highest|top|best|biggest|largest|max(?:imum)?) (?:total )?(?:sales?|revenue)(?: (?:by|per) (product|month|state|city|category|order|day|date|year))?$/,
+  );
+  const direct = core.match(
+    /^top (product|month|state|city|category|order|day|date|year) by (revenue|sales|units sold)$/,
+  );
+  if (!isOrder && !ranking && !direct) {
+    if (
+      /^(?:(?:most|highest|top|best|biggest|largest|max(?:imum)?) (?:single )?(?:sales?|order|transaction)|most expensive order)\b/.test(
+        core,
+      ) &&
+      !/^(?:highest|top) sales by customer$/.test(core)
+    ) {
+      need(
+        "I can’t apply every condition to this ranking. Try “Largest order in 2025” or name one group such as “Top product by revenue in 2025”.",
+      );
+    }
+    return;
+  }
+  const s = parsed.slots;
+  if (
+    Object.keys(s).some((k) => !periods.includes(k)) ||
+    Boolean(date) !== Boolean(s.start || s.day)
+  )
+    need("Please specify one date range for the sales ranking.");
+  if (!isOrder && ranking && !ranking[1]) {
+    const options = [
+      ["Largest order", "Largest order"],
+      ["Top product by revenue", "Top product by revenue"],
+      ["Best month by revenue", "Top month by revenue"],
+      ["Most units sold", "Top product by units sold"],
+      ["Top state by revenue", "Top state by revenue"],
+      ["Total sales", "Total sales"],
+    ];
+    const err = Error("Which sales figure do you mean?");
+    err.choices = options.map(([, question]) => question + tail);
+    err.sales = {
+      labels: options.map(([label]) => label),
+      detail:
+        (date ? date[1].replace(/^\w/, (ch) => ch.toUpperCase()) + " · " : "") +
+        "Completed orders only",
+    };
+    throw err;
+  }
+  const key = isOrder ? "order" : ranking?.[1] || direct[1];
+  const group = key === "day" ? "date" : key;
+  const metric = direct?.[2] === "units sold" ? "units" : "revenue";
+  // Keep product ties alphabetical, as in the store's best-seller report.
+  const sql =
+    group === "product"
+      ? "SELECT p.name, " +
+        (metric === "units"
+          ? "SUM(i.quantity) AS units"
+          : "SUM(i.quantity * i.unit_price_cents) / 100.0 AS revenue_usd") +
+        retailLines +
+        saleFilters(s) +
+        " GROUP BY p.product_id, p.name ORDER BY 2 DESC, p.name LIMIT 1;"
+      : compile({ group, metric, sort: "high", limit: 1 }, s);
+  const details =
+    (group === "order"
+      ? "Sum the line items in each order, then show the highest " +
+        (metric === "units" ? "quantity" : "order total") +
+        ". Ties use the lowest order ID."
+      : "Rank each " +
+        key +
+        " by total " +
+        (metric === "units" ? "units sold" : "sales revenue") +
+        " and show the highest. Ties use the first group in ascending order.") +
+    " Includes completed orders only.";
+  return {
+    ...parsed,
+    sql,
+    route: "rules",
+    label: group + "." + metric,
+    details,
+  };
+}
+
 function createRetail(spec, composer) {
+  const datePattern = new RegExp(
+    " (?:(?:in|for|during|of|on) )?(" + spec.regex.date + ")(?=$| by | per )",
+  );
   const legacy = createEngine(spec, composer),
     parse = loadGuided(spec).parse;
   return (question) => {
@@ -2861,7 +2987,13 @@ function createRetail(spec, composer) {
         /\b(?:more than|over|fewer than|less than|at least|exactly) one\b(?! line)/gi,
         (s) => s.replace(/one$/i, "1"),
       );
-    const parsed = parse(normalized);
+    // In a ranking, a bare year follows the operation. Leave order-number lookups alone.
+    const parsed = parse(
+      normalized.replace(
+        /\b(largest|highest|biggest|top) order (202[2-5])(?=[.!?]*$)/i,
+        "$1 order in $2",
+      ),
+    );
     if (
       parsed.words.filter((w) => w === "vxn").length > 1 ||
       /\b(?:and|or)\b.*\b(?:but not|excluding|without)\b/.test(q)
@@ -2913,6 +3045,8 @@ function createRetail(spec, composer) {
       !(parsed.slots.state === "IN" && /\bIN[?.!]*$/.test(question.trim()))
     )
       need();
+    const ranking = retailSalesRanking(q, parsed, datePattern);
+    if (ranking) return ranking;
     const extra = additions(q, parsed);
     if (extra) return extra;
     if (
@@ -4773,6 +4907,155 @@ function clarifyUnits(core, dict, columns, filters) {
 const conditions = (filters) =>
   filters.length ? " where " + filters.join(" and ") : "";
 
+// Short "most sales" prompts lack a grouping. Build labelled alternatives
+// from the actual sheet. All options retain the same dates and predicates.
+function sheetSalesRanking(subject, period, tail, columns, dict, plan) {
+  let core = period?.core ?? subject;
+  const year = !period && columns.find((c) => sheetKey(c.name) === "year");
+  const simpleYear = year && core.match(/ (?:in|for|during) (\d{4})$/i);
+  if (simpleYear) core = core.slice(0, simpleYear.index);
+  const phrase = core.replace(
+    /^(?:please )?(?:show (?:me )?|give me |what (?:was|is|were|are) |which was |what's )?(?:the )?/i,
+    "",
+  );
+  const order = phrase.match(
+    /^(?:biggest|largest|highest|maximum|max|most expensive|top) (?:single )?(?:order|transaction|purchase)(?: (?:value|total))?(?: by (`[^`]+`|sales|revenue))?$/i,
+  );
+  const sales = phrase.match(
+    /^(most|highest|largest|biggest|top|best|max(?:imum)?) (?:total )?(sales?|revenue|`[^`]+`)(?: by (.+))?$/i,
+  );
+  if (!order && !sales) return;
+  if (
+    sales?.[2].startsWith("`") &&
+    (sales[1].toLowerCase() !== "most" ||
+      !/\b(?:sales?|revenue)\b/.test(sheetKey(sales[2])))
+  )
+    return;
+  const direct =
+    order ||
+    /^(highest|largest|biggest|maximum|max) (single )?sale$/i.test(phrase);
+  const field = order?.[1] || sales?.[2] || "sales";
+  const choose = (name) =>
+    (direct ? "Largest order by " : "Most ") +
+    name +
+    (sales?.[3] ? " by " + sales[3] : "") +
+    subject.slice(core.length) +
+    tail;
+  let amount = dict.resolve(/^sale$/i.test(field) ? "sales" : field, choose);
+  if (!amount && !field.startsWith("`")) {
+    const other = columns.filter(
+      (c) =>
+        c.kind === "number" &&
+        ["sale", "total sales", "total revenue"].includes(sheetKey(c.name)),
+    );
+    if (other.length > 1)
+      requestDetail(
+        "Which sales amount should I use?",
+        other.map((c) => choose(sheetField(c))),
+      );
+    amount = other[0];
+  }
+  if (!amount || amount.kind !== "number")
+    requestDetail(
+      "I need a numeric sales or revenue column. Check the column names and types in the file preview.",
+    );
+  const filters = tail
+    ? filterClauses(tail.slice(7)).map((s) =>
+        normalizeFilter(s, dict, () => {}),
+      )
+    : [];
+  if (period) filters.push(period.filter);
+  if (simpleYear) filters.push(sheetField(year) + " = " + simpleYear[1]);
+  const metric = sheetField(amount);
+  const id = idRelations(columns).get("order");
+  const dates = columns.filter((c) => c.kind === "date");
+  const date = period?.field || (dates.length === 1 ? dates[0] : null);
+  const rank = (key, measure = amount) => {
+    const group = typeof key === "string" ? key : sheetField(key);
+    const keep = [...filters, sheetField(measure) + " is not blank"];
+    if (typeof key !== "string") keep.push(group + " is not blank");
+    else if (date) keep.push(sheetField(date) + " is not blank");
+    return (
+      "Top 1 Sum " + sheetField(measure) + " by " + group + conditions(keep)
+    );
+  };
+  const month = date && "month of " + sheetField(date);
+  const largest = id ? rank(id) : "Maximum " + metric + conditions(filters);
+  function resolveQuestion(q) {
+    const result = plan(q, columns);
+    if (id && q === largest)
+      result.details =
+        "Sum matching " +
+        amount.name +
+        " lines per " +
+        id.name +
+        " and show the largest order. Blank IDs and amounts are skipped. Ties use the first order ID.";
+    else if (!id && q === largest)
+      result.details =
+        "Largest single " +
+        amount.name +
+        " value in a matching row. This file has no unambiguous order ID.";
+    return result;
+  }
+  if (direct) {
+    if (order && !id)
+      requestDetail(
+        "To total a whole order I need an Order ID. You can check the largest individual row instead.",
+        [largest],
+      );
+    return resolveQuestion(largest);
+  }
+  if (sales[3]) {
+    const by = sales[3];
+    const key = /^(?:order|orders)$/i.test(by)
+      ? id
+      : /^month$/i.test(by) && month
+        ? month
+        : dict.resolve(by);
+    if (!key || key === amount)
+      requestDetail("Choose a grouping column from this file.");
+    return resolveQuestion(rank(key));
+  }
+  // Only add optional breakdowns that have one clear interpretation.
+  function optional(name) {
+    try {
+      return dict.resolve(name);
+    } catch (e) {
+      if (!e.choices) throw e;
+      return null;
+    }
+  }
+  const product = optional("product");
+  const units = optional("units");
+  const region = optional("region") || optional("state") || optional("city");
+  const options = [[id ? "Largest order" : "Largest single row", largest]];
+  if (product && product !== amount)
+    options.push(["Top product by sales", rank(product)]);
+  if (month) options.push(["Best month by sales", rank(month)]);
+  if (
+    product &&
+    units?.kind === "number" &&
+    units !== amount &&
+    units !== product
+  )
+    options.push(["Most units sold", rank(product, units)]);
+  if (region && region !== amount)
+    options.push(["Top " + sheetKey(region.name) + " by sales", rank(region)]);
+  options.push(["Total sales", "Sum " + metric + conditions(filters)]);
+  // Validate every filter before offering a preview or changing query history.
+  for (const [, q] of options) filePlan(q, columns);
+  const err = Error("Which sales figure do you mean?");
+  err.choices = options.map(([, q]) => q);
+  err.sales = {
+    labels: options.map(([label]) => label),
+    detail:
+      "Sales column · " +
+      amount.name +
+      (date ? "  /  Date · " + date.name : ""),
+  };
+  throw err;
+}
+
 function adaptSheetPlan(plan) {
   const cache = new WeakMap();
   return (question, columns) => {
@@ -4793,6 +5076,10 @@ function adaptSheetPlan(plan) {
       requestDetail("Finish the question and check your column quotes.");
     const tail = parts[2] ? " where " + parts[2] : "";
     let subject = parts[1];
+    subject = subject.replace(
+      /^((?:most|highest|top|largest|biggest|max(?:imum)?|best) (?:sales?|revenue|order)) (\d{4})$/i,
+      "$1 in $2",
+    );
     // Accept the time period on either side of an explicit grouping.
     const beforeGroup = subject.match(
       /^(.+)( (?:in|for|during|on) (?:[a-z]+\.? \d{4}|q[1-4] \d{4}|\d{4}-\d{2}-\d{2}|\d{4}))( by .+)$/i,
@@ -4806,6 +5093,15 @@ function adaptSheetPlan(plan) {
     let core = period?.core ?? parts[1];
     const dict = cache.get(columns) ?? fieldDictionary(columns);
     cache.set(columns, dict);
+    const salesAnswer = sheetSalesRanking(
+      subject,
+      period,
+      tail,
+      columns,
+      dict,
+      plan,
+    );
+    if (salesAnswer) return salesAnswer;
     const asksCount = core.match(
       /^(how many|number of) (.+?)(?: (?:are|were) there)?( (?:by|per|for each) .+)?$/i,
     );
@@ -5133,7 +5429,11 @@ function showRows({ rows, cols, more }, label) {
   ) {
     const [a, b] = rows[0],
       measure = label.split(".").at(-1);
-    box.append(el("div", display(a, cols[0]), "big metric"));
+    const name =
+      !activeFile && cols[0] === "order_id" && cols.length === 2
+        ? "Order #" + a
+        : display(a, cols[0]);
+    box.append(el("div", name, "big metric"));
     const suffix =
       cols[1] === "total" && ["units", "customers", "orders"].includes(measure)
         ? {
@@ -5280,7 +5580,85 @@ function explain(out) {
       ? " Words sharing the unknown token include " + unknown.join(", ") + "."
       : "");
 }
+// Preview each interpretation with the same planner and database used by Run.
+// Previews never replace the last successful calculation or its follow-up context.
+function showSalesOptions(error, original) {
+  const box = $("salesAnswers");
+  const grid = el("div", "", "salesGrid");
+  const plan = activeFile
+    ? $("modelOn").checked
+      ? withModel
+      : noModel
+    : predict;
+  let available = 0;
+  for (const [i, question] of error.choices.entries()) {
+    const answer = plan(question, activeFile?.columns);
+    const { rows, cols } = readRows(answer.sql);
+    const row = rows[0],
+      value = row?.at(-1);
+    if (value == null) continue;
+    const title = error.sales.labels[i];
+    const key = row.length > 1 && row[0] != null ? row[0] : null;
+    let text = key === null ? "" : display(key, cols[0]);
+    if (cols[0] === "order_id") text = "Order #" + key;
+    if (cols[0] === "month" && /^\d{4}-\d\d$/.test(key)) {
+      text = new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(key + "-01T00:00:00Z"));
+    }
+    const units = title === "Most units sold";
+    const amount =
+      (activeFile && typeof value === "number"
+        ? numeric.format(value)
+        : display(value, cols.at(-1))) + (units ? " units" : "");
+    const button = el("button", "");
+    button.title = question;
+    button.append(
+      el("span", title, "salesTitle"),
+      el("strong", amount, "metric"),
+    );
+    if (text) button.append(el("span", text, "salesName"));
+    button.onclick = () => {
+      askSample(question);
+      if (!$("output").hidden) {
+        const back = questionBtn("← All sales figures", original);
+        $("backToSales").replaceChildren(back);
+        back.focus({ preventScroll: true });
+      }
+    };
+    grid.append(button);
+    available++;
+  }
+  const heading = el("h2", available ? error.message : "No matching sales");
+  const note = el(
+    "p",
+    error.sales.detail +
+      (available
+        ? " · Select a figure to see the calculation and SQL."
+        : " · Check the dates, filters and blank amounts."),
+    "mini",
+  );
+  box.replaceChildren(heading, note);
+  if (available) box.append(grid);
+  box.hidden = false;
+  if (activeFile) {
+    $("methodBadge").className = "tag";
+    $("methodBadge").textContent = "Sales";
+    $("resolved").textContent = available
+      ? "Choose a calculation below."
+      : "No sales to compare.";
+  }
+}
+function resetSalesOptions() {
+  $("salesAnswers").hidden = true;
+  $("salesAnswers").replaceChildren();
+  $("backToSales").replaceChildren();
+}
+
 function run() {
+  resetSalesOptions();
   if (!storeDB) return;
   const q = $("question").value.trim();
   lastTable = null;
@@ -5337,6 +5715,14 @@ function run() {
     $("output").hidden = $("inside").hidden = false;
     current = out.sql;
   } catch (e) {
+    if (e.sales) {
+      try {
+        showSalesOptions(e, q);
+        return;
+      } catch (previewError) {
+        e = previewError;
+      }
+    }
     $("warning").replaceChildren(
       el("h2", "No result for this question"),
       el("p", e.message),
@@ -5391,6 +5777,7 @@ $("question").onkeydown = (e) => {
   }
 };
 $("question").oninput = () => {
+  resetSalesOptions();
   lastTable = null;
   current = "";
   if (activeFile) {
@@ -5805,6 +6192,7 @@ function fileControls(table, instant = false) {
 }
 let loadId = 0;
 function clearViews() {
+  resetSalesOptions();
   $("overview").hidden = $("contextBar").hidden = $("follow").hidden = true;
   $("chartQuery").onclick = null;
   $("chartQuery").title = "";
@@ -6377,9 +6765,16 @@ function openExample(orders = false) {
 $("instant").onclick = () => openExample();
 $("orderExample").onclick = () => openExample(true);
 
+function trySalesLink() {
+  const match = location.hash.match(/^#sales-(202[2-5])$/);
+  if (!match || activeFile || !storeDB) return false;
+  askSample("Most sale in " + match[1]);
+  return true;
+}
 function hashView() {
   if (!["#questions", "#sheet-questions"].includes(location.hash)) {
     switchView(location.hash === "#evaluation");
+    if (trySalesLink()) return;
     if (
       ["#sample", "#orders"].includes(location.hash) &&
       storeDB &&
@@ -6422,7 +6817,7 @@ initSqlJs({ wasmBinary: bytes($("wasm").textContent) })
     resizeInput();
     if (["#sample", "#orders"].includes(location.hash))
       openExample(location.hash === "#orders");
-    else run();
+    else if (!trySalesLink()) run();
   })
   .catch((e) => {
     $("status").textContent = "Database unavailable";
