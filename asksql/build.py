@@ -37,6 +37,7 @@ def build() -> str:
         "files",
         "table",
         "intent",
+        "adapt",
         "example",
     ]:
         code = text(WEB / f"{name}.mjs")
@@ -77,6 +78,7 @@ def build() -> str:
         control_rows += f"<tr><td>{label}</td>{cells}</tr>"
     chunks = {
         "INTENT": encode(json.loads(text(ROOT / "models/intent.json"))),
+        "TRANSFER": encode(json.loads(text(reports / "transfer.json"))),
         "FILE_STUDY": encode(json.loads(text(reports / "files_v5.json"))),
         "FILE_PILOT": encode(json.loads(text(reports / "files_pilot.json"))["results"]),
         "CONTROL_ROWS": control_rows,
