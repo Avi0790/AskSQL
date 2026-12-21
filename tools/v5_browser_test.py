@@ -1,9 +1,12 @@
 """Check the v5 user journey on desktop and narrow viewports with no network."""
 
 import argparse
+import datetime
+import io
 import json
 from pathlib import Path
 
+from openpyxl import Workbook
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,8 +104,92 @@ def run(browser, preview):
         fits()
         p.click("#labTab")
     p.goto("about:blank")
+    p.goto(url + "#orders")
+    p.wait_for_selector("#methodBadge")
+    assert p.inner_text("#results").split()[0] == "2"
+    assert "ROUND" in p.inner_text("#sql")
+    assert "Order ID" in p.inner_text("#note")
+    picture("orders51")
+    p.get_by_role("button", name="Inspect totals by ID").click()
+    lines = p.inner_text("#results").split()
+    assert lines[-8:] == ["A-02", "550", "A-03", "500", "A-04", "720", "A-05", "350"], lines
+    p.get_by_role("button", name="Previous calculation").click()
+    assert p.inner_text("#results").split()[0] == "2"
+    assert "total per ID" in ask("By Region", False)
+    for name, value in [
+        ("Count orders", "4"),
+        ("Average order", "530"),
+        ("By region", "850"),
+        ("Top product", "Lamp"),
+    ]:
+        p.locator("#examples").get_by_role("button", name=name, exact=True).click()
+        assert value in p.inner_text("#results").split(), (name, p.inner_text("#results"))
+    for w in (320, 390, 768):
+        p.set_viewport_size({"width": w, "height": 844})
+        p.locator("#examples button").nth(1).click()
+        fits()
+        if w == 390:
+            picture("phone51")
+        p.get_by_role("button", name="Inspect totals by ID").click()
+        fits()
+        p.click("#benchTab")
+        fits()
+        p.click("#labTab")
+    p.set_viewport_size({"width": 1280, "height": 850})
+    p.click("#remove")
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["Order Date", "Ship Date", "Dept", "Gross Sales", "Net Sales"])
+    sheet.append([datetime.date(2024, 2, 29), datetime.date(2024, 3, 2), "IT", 503, 491])
+    sheet.append([datetime.date(2024, 2, 28), datetime.date(2024, 2, 29), "IT", 200, 182])
+    sheet.append([datetime.date(2024, 2, 20), datetime.date(2024, 2, 25), "Ops", 200, 154])
+    stream = io.BytesIO()
+    book.save(stream)
+    p.set_input_files(
+        "#file",
+        {
+            "name": "february.xlsx",
+            "mimeType": "application/octet-stream",
+            "buffer": stream.getvalue(),
+        },
+    )
+    p.wait_for_selector("#overview")
+    assert "Which date column" in ask(
+        "Total revenue in February 2024 by department where dept = IT", False
+    )
+    p.locator("#warning button").filter(has_text="Ship Date").click()
+    assert p.locator("#warning button").count() == 2
+    p.locator("#warning button").filter(has_text="Net Sales").click()
+    assert p.inner_text("#results").split()[:2] == ["IT", "182"]
+    assert "491" not in p.inner_text("#results")
+    p.click("#remove")
+    p.set_input_files(
+        "#file",
+        {
+            "name": "sales.tsv",
+            "mimeType": "text/tab-separated-values",
+            "buffer": b"order_id\tQty\tTerritory\n1\t2\tEast\n1\t1\tEast\n2\t5\tWest\n",
+        },
+    )
+    p.wait_for_selector("#overview")
+    assert ask("How many orders?").split()[0] == "2"
+    assert ask("Total units by region").split()[-4:] == ["East", "3", "West", "5"]
+    assert "date column" in ask("Sum units in February 2024", False)
+    p.goto("about:blank")
     p.goto(url + "#evaluation")
     p.wait_for_selector("#fileBars")
+    bars = p.inner_text("#fileBars")
+    assert "7/40" in bars and "32/40" in bars and bars.count("40/40") == 2, bars
+    assert p.locator("#fileMethod option").count() == 4
+    assert p.locator("#fileCase option").count() == 56
+    assert p.inner_text("#fileExpected") == p.inner_text("#fileActual")
+    assert "COUNT(DISTINCT" in p.inner_text("#fileSql")
+    p.select_option("#fileMethod", value="v5")
+    assert "No rows issued" in p.inner_text("#fileActual")
+    p.select_option("#fileMethod", value="v51")
+    p.select_option("#fileCase", value="55")
+    assert "Correctly declined" in p.inner_text("#fileVerdict")
+    p.select_option("#study", value="files")
     assert "46/48" in p.inner_text("#fileBars")
     assert "44/48" in p.inner_text("#firstRun")
     assert p.locator("#fileCase option").count() == 60
@@ -129,7 +216,9 @@ def run(browser, preview):
     assert p.is_visible("#lab")
     assert not errors, errors
     assert all(r.startswith("file:") for r in requests), requests
-    print("V5 demo, controls, follow-ups, dashboard, clarification and comparison passed offline.")
+    print(
+        "V5 and v5.1 demos, imports, drill-down, follow-ups, clarification and comparisons passed offline."
+    )
     context.close()
 
 

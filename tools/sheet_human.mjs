@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import initSqlJs from "../web/vendor/sql-wasm.js";
 import { readDelimited, describeTable, importTable } from "../web/files.mjs";
 import { exampleSheet } from "../web/example.mjs";
+import { adaptSheetPlan } from "../web/adapt.mjs";
 import { fileMethods } from "./file_methods.mjs";
 
 const read = (f) => readFileSync(new URL("../" + f, import.meta.url));
@@ -17,6 +18,7 @@ const freeze = () =>
       "web/files.mjs",
       "web/table.mjs",
       "web/intent.mjs",
+      "web/adapt.mjs",
       "web/network.mjs",
       "web/vendor/sql-wasm.js",
       "web/vendor/sql-wasm.wasm",
@@ -101,6 +103,9 @@ export async function score(batch) {
   const table = describeTable(readDelimited(exampleSheet()));
   const db = importTable(await initSqlJs(), table);
   const methods = fileMethods(JSON.parse(read("models/intent.json")));
+  methods.v51 = adaptSheetPlan(methods.v5);
+  methods.v51off = adaptSheetPlan(methods.off);
+  methods.v51keywords = adaptSheetPlan(methods.keywords);
   const totals = {},
     outcomes = [];
   try {
