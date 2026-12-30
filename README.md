@@ -91,7 +91,7 @@ The store contains 20,000 fictional orders, 59,702 order lines, 2,000 customers 
 | How many new customers in 2024? | 20 | First completed purchase in the available history. Signup dates are unavailable. |
 | Best selling product in each category | 12 winners, including Leather Wallet in Accessories with 479 units | Rank products separately within each category. Break ties by product name. |
 | How many customers in Texas who bought more than 5 items? | 135 | Sum quantities on completed orders per Texas customer, then require more than five. |
-| Which product sells the most? | Lemonade, 515 units | Rank completed sales by units. River Lemonade ties at 515. The page shows only the first name. |
+| Which product sells the most? | Lemonade, 515 units | Rank completed sales by units. River Lemonade ties at 515, and the page says so below the result. |
 | Cheapest product | River Sparkling Water, $2.47 | Compare catalog prices. |
 | How many orders over $500? | 2,552 | Sum each completed basket using actual line prices, then compare with 50,000 cents. |
 

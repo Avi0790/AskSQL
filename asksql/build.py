@@ -38,6 +38,7 @@ def build() -> str:
         "table",
         "intent",
         "adapt",
+        "ties",
         "example",
     ]:
         code = text(WEB / f"{name}.mjs")

@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import initSqlJs from "../web/vendor/sql-wasm.js";
 import { createRetail } from "../web/retail.mjs";
+import { findTies, tieMessage } from "../web/ties.mjs";
 import { model } from "./runtime.mjs";
 const live = createRetail(model("guided"), model("composer"));
 if (process.argv[2] === "--batch") {
@@ -47,6 +48,13 @@ if (process.argv[2] === "--batch") {
       if (rows.length === 100 && st.step())
         console.log("First 100 rows shown.");
       st.free();
+      const tie = tieMessage(
+        findTies(out.sql, (sql) => {
+          const { columns = [], values = [] } = db.exec(sql)[0] ?? {};
+          return { cols: columns, rows: values };
+        }),
+      );
+      if (tie) console.log(tie);
     }
     db.close();
   } catch (e) {
