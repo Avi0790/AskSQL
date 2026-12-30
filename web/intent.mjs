@@ -1,14 +1,11 @@
 // V5 only handles file questions. Preserve the original planner for direct commands.
-import { columnKey } from "./files.mjs";
+import { columnKey, normalizeQuestionSpacing } from "./files.mjs";
 import { filePlan } from "./table.mjs";
 import { loadNetwork } from "./network.mjs";
 
 const sheetName = (c) => "`" + c.name + "`";
 const cleanPrompt = (s) =>
-  s
-    .trim()
-    .replace(/[.?!]+$/, "")
-    .replace(/\s+/g, " ");
+  normalizeQuestionSpacing(s.trim().replace(/[.?!]+$/, ""));
 const intentThreshold = 0.82;
 const intentGap = 0.35;
 function askAgain(message, choices = [], proposal = null) {
