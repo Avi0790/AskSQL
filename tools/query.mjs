@@ -40,7 +40,8 @@ if (process.argv[2] === "--batch") {
     );
     db.run("PRAGMA query_only=ON");
     for (const out of queries) {
-      console.log(out.title || out.details || out.label, "\n" + out.sql);
+      const about = out.title || out.details || out.label;
+      console.log(about, out.scope, "\n" + out.sql);
       const st = db.prepare(out.sql),
         rows = [];
       while (rows.length < 100 && st.step()) rows.push(st.getAsObject());

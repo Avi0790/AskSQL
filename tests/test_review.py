@@ -35,12 +35,16 @@ def expected(db):
     first = {}
     for customer, day in orders.values():
         first[customer] = min(day, first.get(customer, day))
-    orders_paid, units, texas, tx24, march, revenue = (Counter() for _ in range(6))
+    # Counting orders covers every status. Sales figures use completed orders.
+    placed = {
+        i: (day, status) for i, _customer, day, status in db.execute("SELECT * FROM orders")
+    }
+    totals, units, texas, tx24, march, revenue = (Counter() for _ in range(6))
     for oid, pid, qty, price in db.execute("SELECT * FROM order_items"):
+        totals[oid] += qty * price
         if oid not in orders:
             continue
         customer, day = orders[oid]
-        orders_paid[oid] += qty * price
         units[pid] += qty
         revenue[pid] += qty * price
         if day.startswith("2025-03"):
@@ -50,16 +54,16 @@ def expected(db):
             if day.startswith("2024"):
                 tx24[customer] += qty
 
-    def winner(totals, category=None):
-        eligible = (i for i in totals if category is None or products[i][1] == category)
-        i = min(eligible, key=lambda i: (-totals[i], products[i][0]))
-        return products[i][0], totals[i]
+    def winner(counts, category=None):
+        eligible = (i for i in counts if category is None or products[i][1] == category)
+        i = min(eligible, key=lambda i: (-counts[i], products[i][0]))
+        return products[i][0], counts[i]
 
     categories = sorted({v[1] for v in products.values()})
     cheap = min(products.values(), key=lambda item: (item[2], item[0]))
     large = sorted(
-        ((i, orders[i][1], c / 100) for i, c in orders_paid.items() if c > 50000),
-        key=lambda row: (-row[2], row[0]),
+        ((i, *placed[i], c / 100) for i, c in totals.items() if c > 50000),
+        key=lambda row: (-row[3], row[0]),
     )
     by_revenue = []
     for cat in categories:
@@ -146,7 +150,7 @@ def test_blind_intake_and_scoring(tmp_path):
         "SELECT COUNT(*) FROM (SELECT customer_id FROM orders WHERE status='completed' GROUP BY customer_id HAVING substr(min(ordered_on),1,4)='2024')"
     )
     prepared["cases"][1]["reference"] = (
-        "SELECT COUNT(*) FROM orders WHERE status='completed' AND (SELECT SUM(quantity*unit_price_cents) FROM order_items WHERE order_items.order_id=orders.order_id)>50000"
+        "SELECT COUNT(*) FROM orders WHERE (SELECT SUM(quantity*unit_price_cents) FROM order_items WHERE order_items.order_id=orders.order_id)>50000"
     )
     prepared["cases"][2]["reference"] = "DECLINE"
     result = score(prepared)

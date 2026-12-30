@@ -56,6 +56,7 @@ def run():
             p: digest(ROOT / p)
             for p in (
                 "web/retail.mjs",
+                "web/scope.mjs",
                 "tools/query.mjs",
                 "asksql/review.py",
                 "reports/frozen.json",

@@ -22,6 +22,7 @@ Counting individual rows above $500 would miss A-02. AskSQL filters the lines, s
 - [Column matching and date filters](web/adapt.mjs) recognize common names such as Qty and Quantity, Department and Dept, Sales and Revenue. Exact names take priority. If both Gross Sales and Net Sales could match, choose which one you mean.
 - Try **Total sales by region in March 2025** or **Sum expenses in Q1 2025**. Periods use calendar dates and include the last day. When several date columns match, choose one or add **using Ship Date**. A current ticket status alone cannot tell you the date it changed.
 - **How many SKUs?** counts distinct nonblank identifiers. **Count SKU** counts filled SKU cells. **Count rows** includes every matching row. Check the resolved calculation above the result to see which fields were used.
+- Text that differs only in capital letters counts as one group. A file with “West” and “west” gives one West row, which matches the filter **where Region = West**. The answer says when this happens. Only the letters A to Z are matched this way.
 - The v5 model weights are unchanged. This release improves the rules for interpreting spreadsheets. Some calculations, including totals per order, work with the model off.
 
 ### Eight spreadsheets, four methods
@@ -93,7 +94,10 @@ The store contains 20,000 fictional orders, 59,702 order lines, 2,000 customers 
 | How many customers in Texas who bought more than 5 items? | 135 | Sum quantities on completed orders per Texas customer, then require more than five. |
 | Which product sells the most? | Lemonade, 515 units | Rank completed sales by units. River Lemonade ties at 515, and the page says so below the result. |
 | Cheapest product | River Sparkling Water, $2.47 | Compare catalog prices. |
-| How many orders over $500? | 2,552 | Sum each completed basket using actual line prices, then compare with 50,000 cents. |
+| How many orders over $500? | 2,984 | Sum each order using actual line prices, then compare with 50,000 cents. Every order status counts. |
+| How many completed orders over $500? | 2,552 | The same calculation on completed orders only. |
+
+**One rule decides which orders count.** Questions that count orders include every status: completed, pending and cancelled. Questions about sales (money, units, products, categories or buyers) use completed orders only. Words in the question win, such as “completed”, “cancelled” or “regardless of status”. The page states the rule it used below each result. The rule lives in [`web/scope.mjs`](web/scope.mjs).
 
 Adding “per order” to the Texas customer question changes its meaning. AskSQL declines that version because its buyer threshold only covers totals across the requested period. [The regression suite](tests/test_review.py) checks ten questions against separate Python calculations over raw records on two stores and checks twenty requests that should be declined.
 
@@ -157,6 +161,8 @@ python -m asksql.controls --check
 python -m asksql.review --check
 python -m asksql.build --check
 ```
+
+[GitHub Actions](.github/workflows/checks.yml) runs these checks, the three browser tests, ruff and mypy on every pull request and on every push to `main`. The extra tools are in `requirements-dev.txt`.
 
 To regenerate both spreadsheet reports, run `node tools/file_study.mjs` and then `node tools/transfer_study.mjs`. Run `python -m asksql.build` to rebuild the standalone page. For the store, run `python -m asksql.review` before building. The store CLI is `tools/query.mjs`. The original v3 artifacts and `tools/ask.mjs` are preserved for replay.
 
