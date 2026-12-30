@@ -1,4 +1,4 @@
-import { columnKey, quoteColumn } from "./files.mjs";
+import { columnKey, quoteColumn, normalizeQuestionSpacing } from "./files.mjs";
 
 // A small whole-question grammar for one file. Recognition must consume the
 // request. Only a known column, a typed literal or a finite operator can enter SQL.
@@ -80,10 +80,7 @@ export function filePlan(raw, columns) {
     if (quote) stop("Check your quotation marks.");
     return [...sections, s.slice(begin)];
   }
-  let q = raw
-    .trim()
-    .replace(/[.?!]+$/, "")
-    .replace(/\s+/g, " ")
+  let q = normalizeQuestionSpacing(raw.trim().replace(/[.?!]+$/, ""))
     .replace(
       /^(please )?(?:(?:can |could )?you )?(?:give me |show (?:me )?|list |find |calculate |what(?: is| are|’s|'s) |tell me )?(?:the )?/i,
       "",
