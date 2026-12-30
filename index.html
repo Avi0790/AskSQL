@@ -3415,6 +3415,30 @@ function parseCellNumber(x) {
     ? n
     : null;
 }
+// Normalize grammar spacing, never the text inside a quoted SQL literal or
+// field name. Apostrophes within names such as O'Neil do not start a quote.
+function normalizeQuestionSpacing(raw) {
+  let quote = "", result = "", pendingSpace = false;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quote) {
+      result += ch;
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      pendingSpace = true;
+      continue;
+    }
+    if (pendingSpace && result) result += " ";
+    pendingSpace = false;
+    if (ch === '"' || ch === "`" ||
+        (ch === "'" && (!i || /[\s=]/.test(raw[i - 1]))))
+      quote = ch;
+    result += ch;
+  }
+  return result;
+}
 function columnKey(x) {
   return x
     .trim()
@@ -3611,10 +3635,7 @@ function filePlan(raw, columns) {
     if (quote) stop("Check your quotation marks.");
     return [...sections, s.slice(begin)];
   }
-  let q = raw
-    .trim()
-    .replace(/[.?!]+$/, "")
-    .replace(/\s+/g, " ")
+  let q = normalizeQuestionSpacing(raw.trim().replace(/[.?!]+$/, ""))
     .replace(
       /^(please )?(?:(?:can |could )?you )?(?:give me |show (?:me )?|list |find |calculate |what(?: is| are|’s|'s) |tell me )?(?:the )?/i,
       "",
@@ -3927,10 +3948,7 @@ function filePlan(raw, columns) {
 
 const sheetName = (c) => "`" + c.name + "`";
 const cleanPrompt = (s) =>
-  s
-    .trim()
-    .replace(/[.?!]+$/, "")
-    .replace(/\s+/g, " ");
+  normalizeQuestionSpacing(s.trim().replace(/[.?!]+$/, ""));
 const intentThreshold = 0.82;
 const intentGap = 0.35;
 function askAgain(message, choices = [], proposal = null) {
@@ -5067,10 +5085,7 @@ function adaptSheetPlan(plan) {
       /[\x00-\x08\x0b-\x1f]/.test(question)
     )
       requestDetail("Use one question up to 480 characters.");
-    const raw = question
-      .trim()
-      .replace(/[.?!]+$/, "")
-      .replace(/\s+/g, " ");
+    const raw = normalizeQuestionSpacing(question.trim().replace(/[.?!]+$/, ""));
     const parts = raw.match(
       /^((?:`[^`]+`|(?! where )[^`])+?)(?: where (.+))?$/i,
     );

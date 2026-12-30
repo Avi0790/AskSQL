@@ -343,6 +343,30 @@ function parseCellNumber(x) {
     ? n
     : null;
 }
+// Normalize grammar spacing, never the text inside a quoted SQL literal or
+// field name. Apostrophes within names such as O'Neil do not start a quote.
+export function normalizeQuestionSpacing(raw) {
+  let quote = "", result = "", pendingSpace = false;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quote) {
+      result += ch;
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      pendingSpace = true;
+      continue;
+    }
+    if (pendingSpace && result) result += " ";
+    pendingSpace = false;
+    if (ch === '"' || ch === "`" ||
+        (ch === "'" && (!i || /[\s=]/.test(raw[i - 1]))))
+      quote = ch;
+    result += ch;
+  }
+  return result;
+}
 export function columnKey(x) {
   return x
     .trim()

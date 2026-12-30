@@ -1,6 +1,6 @@
 // V5.1 file vocabulary and filters. Keep the v5 classifier, compiler and controls
 // intact. Every rewrite still has to parse as one complete, typed file question.
-import { columnKey, quoteColumn } from "./files.mjs";
+import { columnKey, quoteColumn, normalizeQuestionSpacing } from "./files.mjs";
 import { filePlan } from "./table.mjs";
 
 const sheetAliases = [
@@ -667,10 +667,7 @@ export function adaptSheetPlan(plan) {
       /[\x00-\x08\x0b-\x1f]/.test(question)
     )
       requestDetail("Use one question up to 480 characters.");
-    const raw = question
-      .trim()
-      .replace(/[.?!]+$/, "")
-      .replace(/\s+/g, " ");
+    const raw = normalizeQuestionSpacing(question.trim().replace(/[.?!]+$/, ""));
     const parts = raw.match(
       /^((?:`[^`]+`|(?! where )[^`])+?)(?: where (.+))?$/i,
     );
