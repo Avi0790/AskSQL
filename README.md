@@ -91,7 +91,7 @@ The store contains 20,000 fictional orders, 59,702 order lines, 2,000 customers 
 | How many new customers in 2024? | 20 | First completed purchase in the available history. Signup dates are unavailable. |
 | Best selling product in each category | 12 winners, including Leather Wallet in Accessories with 479 units | Rank products separately within each category. Break ties by product name. |
 | How many customers in Texas who bought more than 5 items? | 135 | Sum quantities on completed orders per Texas customer, then require more than five. |
-| Which product sells the most? | Lemonade, 515 units | Rank completed sales by units. |
+| Which product sells the most? | Lemonade, 515 units | Rank completed sales by units. River Lemonade ties at 515, and the page says so below the result. |
 | Cheapest product | River Sparkling Water, $2.47 | Compare catalog prices. |
 | How many orders over $500? | 2,552 | Sum each completed basket using actual line prices, then compare with 50,000 cents. |
 
@@ -123,6 +123,22 @@ All 260 questions were AI-written. We saw these cases while improving v4. This i
 Every decline counts as a miss. The [evaluator](asksql/review.py) compares the complete answer with the reference on the original store and a second store with different locations, prices and transactions. It checks duplicate rows, column counts and requested ordering. The [report](reports/review.json) includes every issued query and decline. These results do not establish that the compiler always detects omitted conditions.
 
 **Independent human testing is pending.** Use the [spreadsheet form](https://avi0790.github.io/AskSQL/#sheet-questions) to test v5.1. The separate [retail question form](https://avi0790.github.io/AskSQL/#questions) collects three questions and their intended meanings before showing the demo. It downloads a local JSON file. [The evaluation protocol](docs/human.md) describes intake, reference labeling and separate scoring of answers and appropriate refusals for 5–10 volunteers. No human results are claimed.
+
+## The referee
+
+[`asksql/referee`](asksql/referee) checks a SELECT against the question that produced it, whoever wrote the SQL. It parses the query, applies access rules, lists the readings that the question leaves open, runs them all and compares the rows.
+
+```sh
+python -m asksql.referee demo
+python -m asksql.referee ask "Which product sells the most?"
+python -m asksql.referee.bench --check
+```
+
+- **When the readings agree, it answers.** When they differ, it asks one question and shows the smallest set of rows that separates them.
+- **Each answer has a receipt.** `verify` runs it again on the same data. `recheck` runs it on newer data and reports when a choice that made no difference before starts to matter.
+- **SQL passes two walls.** An allowlist on the parsed tree handles columns, rows and masking. SQLite's authorizer, a read-only connection and a time limit apply again when it runs.
+
+On 160 held-out AI-written questions, it cut wrong answers from the v2 planner from 45 to 24, and from v3 from 7 to 4. V4 had no wrong answers on these sets, so there the referee only adds cost: it asked about 22 correct answers and refused 7. It works from Python on the retail store. The web page does not use it yet. [Full results](reports/referee.json)
 
 ## Reproduce locally
 

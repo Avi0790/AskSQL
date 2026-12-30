@@ -175,6 +175,31 @@ def run(browser, preview):
     assert ask("How many orders?").split()[0] == "2"
     assert ask("Total units by region").split()[-4:] == ["East", "3", "West", "5"]
     assert "date column" in ask("Sum units in February 2024", False)
+    p.set_input_files(
+        "#file",
+        {
+            "name": "tied.csv",
+            "mimeType": "text/csv",
+            "buffer": b"Region,Sales\nEast,1250.5\nWest,1250.5\nNorth,40\n",
+        },
+    )
+    p.wait_for_function("document.querySelector('#sourceName').textContent.includes('tied')")
+    assert "East" in ask("Which Region has the highest Sales?")
+    assert p.inner_text("#ties") == "Tied at 1,250.5: West has the same sum of Sales."
+    ask("Sum Sales by Region")
+    assert not p.is_visible("#ties")
+    p.click("#remove")
+    assert "Lemonade" in ask("Which product sells the most?")
+    assert p.inner_text("#ties") == "Tied at 515: River Lemonade has the same units."
+    picture("ties")
+    p.set_viewport_size({"width": 390, "height": 844})
+    fits()
+    picture("ties-phone")
+    p.set_viewport_size({"width": 1280, "height": 850})
+    p.fill("#question", "Most sales")
+    p.press("#question", "Enter")
+    assert "River Lemonade" in p.inner_text("#salesAnswers")
+    picture("ties-choices")
     p.goto("about:blank")
     p.goto(url + "#evaluation")
     p.wait_for_selector("#fileBars")
