@@ -3,6 +3,7 @@
 import { createEngine } from "./planner.mjs";
 import { loadGuided } from "./grounding.mjs";
 import { compile, catalog } from "./compiler.mjs";
+import { applyScope, orderStatus, scopeNote, splitScope } from "./scope.mjs";
 
 function need(
   message = "I can’t apply all the conditions in this question. Try one measure, one grouping and one date range.",
@@ -46,15 +47,15 @@ function regionFilters(s) {
   if (s.city) terms.push("c.city = " + sqlText(s.city));
   return terms;
 }
-function saleFilters(s) {
+function saleFilters(s, status) {
   const filters = [
-    "o.status = " + sqlText(s.status || "completed"),
+    ...(status ? ["o.status = " + sqlText(status)] : []),
     ...regionFilters(s),
     ...orderWindow(s),
   ];
   if (s.category) filters.push("p.category = " + sqlText(s.category));
   if (s.product) filters.push("p.name = " + sqlText(s.product));
-  return " WHERE " + filters.join(" AND ");
+  return filters.length ? " WHERE " + filters.join(" AND ") : "";
 }
 const retailLines =
   " FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id) JOIN products p USING (product_id)";
@@ -63,7 +64,7 @@ const periods = ["start", "end", "day"],
   merchandise = ["category", "product"];
 const basicSales = [...periods, ...locations, "status"];
 const saleScope = [...basicSales, ...merchandise];
-function additions(q, parsed) {
+function additions(q, parsed, every) {
   const { slots: s, words } = parsed,
     terms = words.join(" ");
   const has = (r) => r.test(terms);
@@ -95,7 +96,8 @@ function additions(q, parsed) {
   });
   const count = /\b(how many|count|number of)\b/.test(q);
   const cmp = thresholdFor(q);
-  const salesHint = " Includes " + (s.status || "completed") + " orders only.";
+  const saleStatus = orderStatus(s, every),
+    countStatus = orderStatus(s, every, { counting: true, q });
   const singleDate =
     /\b(?:a single|same|one) (?:calendar )?(?:day|date)\b/.test(q);
   if (
@@ -105,6 +107,7 @@ function additions(q, parsed) {
     has(/\bcustomers?\b/)
   ) {
     if (
+      every ||
       (s.status && s.status !== "completed") ||
       /\b(?:again|subsequent|before|after|registered|joined|signup|sign[ -]?up)\b/.test(
         q,
@@ -152,7 +155,7 @@ function additions(q, parsed) {
     );
     const grouped =
       "SELECT o.customer_id, o.ordered_on FROM orders o JOIN customers c USING (customer_id)" +
-      saleFilters(s) +
+      saleFilters(s, countStatus) +
       " GROUP BY o.customer_id, o.ordered_on HAVING COUNT(*) " +
       cmp +
       " " +
@@ -168,8 +171,7 @@ function additions(q, parsed) {
         (count ? "" : " ORDER BY customer_id") +
         ";",
       "same-day buyers",
-      "The threshold applies to each day separately. Each buyer counts once." +
-        salesHint,
+      "The threshold applies to each day separately. Each buyer counts once.",
     );
   }
   if (
@@ -196,7 +198,7 @@ function additions(q, parsed) {
       " AS " +
       (unique ? "products" : "units") +
       retailLines +
-      saleFilters(s) +
+      saleFilters(s, saleStatus) +
       " GROUP BY c.customer_id, c.name HAVING " +
       amount +
       " " +
@@ -209,8 +211,7 @@ function additions(q, parsed) {
         : sql + " ORDER BY c.customer_id;",
       "buyer threshold",
       "Each customer must meet the threshold across the entire period. Items mean " +
-        (unique ? "distinct products." : "units, including repeat purchases.") +
-        salesHint,
+        (unique ? "distinct products." : "units, including repeat purchases."),
     );
   }
   if (
@@ -225,11 +226,11 @@ function additions(q, parsed) {
     );
     const calc = "SUM(i.quantity * i.unit_price_cents)";
     const grouped =
-      "SELECT o.order_id, o.ordered_on, " +
+      "SELECT o.order_id, o.ordered_on, o.status, " +
       calc +
       " / 100.0 AS total_usd FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)" +
-      saleFilters(s) +
-      " GROUP BY o.order_id, o.ordered_on HAVING " +
+      saleFilters(s, countStatus) +
+      " GROUP BY o.order_id, o.ordered_on, o.status HAVING " +
       calc +
       " " +
       cmp +
@@ -240,7 +241,7 @@ function additions(q, parsed) {
         ? "SELECT COUNT(*) AS orders FROM (" + grouped + ");"
         : grouped + " ORDER BY total_usd DESC, o.order_id;",
       "order totals",
-      "Compares the entire order total in cents, after discounts." + salesHint,
+      "Compares the entire order total in cents, after discounts.",
     );
   }
   if (
@@ -318,7 +319,7 @@ function additions(q, parsed) {
       window +
       " AS place" +
       retailLines +
-      saleFilters(s) +
+      saleFilters(s, saleStatus) +
       " GROUP BY p.category, p.product_id, p.name";
     const sql =
       "SELECT " +
@@ -338,8 +339,7 @@ function additions(q, parsed) {
       "Best selling means " +
         (money ? "sales revenue" : "units sold") +
         (perCat ? " within each category" : "") +
-        ". Ties use product name." +
-        salesHint,
+        ". Ties use product name.",
     );
   }
   if (
@@ -392,9 +392,12 @@ function additions(q, parsed) {
   ) {
     accepts(saleScope, "revenue dollars orders sales generated");
     return result(
-      compile({ group: "none", metric: "revenue" }, s),
+      compile(
+        { group: "none", metric: "revenue", paid: Boolean(saleStatus) },
+        s,
+      ),
       "daily revenue",
-      "Sales use the price paid on each line." + salesHint,
+      "Sales use the price paid on each line.",
     );
   }
   if (
@@ -426,14 +429,12 @@ function additions(q, parsed) {
           group,
           sort: s.n ? (low ? "low" : "high") : "normal",
           limit: s.n,
+          paid: Boolean(saleStatus),
         },
         s,
       ),
       "distinct products",
-      "Each product counts once per " +
-        group +
-        " with matching orders." +
-        salesHint,
+      "Each product counts once per " + group + " with matching orders.",
     );
   }
   if (
@@ -447,12 +448,12 @@ function additions(q, parsed) {
       "year orders oldest first file every customers placed including statuses status",
     );
     return result(
-      compile({ group: "year", metric: "orders", paid: false }, s),
+      compile(
+        { group: "year", metric: "orders", paid: Boolean(countStatus) },
+        s,
+      ),
       "annual orders",
-      "Orders by year, oldest first. " +
-        (s.status
-          ? "Status limited to " + s.status + "."
-          : "All statuses included."),
+      "Orders by year, oldest first.",
     );
   }
   if (
@@ -471,13 +472,13 @@ function additions(q, parsed) {
           group: "date",
           metric: "orders",
           limit: s.n,
-          paid: false,
+          paid: Boolean(countStatus),
           sort: q.includes("busiest") ? "high" : "low",
         },
         s,
       ),
       "daily orders",
-      "Ranks days with orders, including all statuses unless specified.",
+      "Ranks days with orders.",
     );
   }
   if (/\b(?:highest[- ]spending|top[- ]spending) customer\b/.test(q) && !s.n) {
@@ -488,13 +489,12 @@ function additions(q, parsed) {
     const base =
       "SELECT c.name, SUM(i.quantity * i.unit_price_cents) / 100.0 AS revenue_usd" +
       retailLines +
-      saleFilters(s);
+      saleFilters(s, saleStatus);
     return result(
       base +
         " GROUP BY c.customer_id, c.name ORDER BY revenue_usd DESC, c.name, c.customer_id LIMIT 1;",
       "top customer",
-      "Ranks individual customers by amount spent. Ties use customer name." +
-        salesHint,
+      "Ranks individual customers by amount spent. Ties use customer name.",
     );
   }
   // Count buyers, units, orders and revenue without inferring an unrelated ranking.
@@ -536,15 +536,16 @@ function additions(q, parsed) {
         need(
           "Revenue includes completed orders. Ask for an order count by status.",
         );
-      const all =
-        metric === "orders" || /all statuses|regardless of status/.test(q);
+      const paid = Boolean(metric === "orders" ? countStatus : saleStatus);
       return result(
-        compile({ group: "none", metric, paid: !all }, s),
+        compile({ group: "none", metric, paid }, s),
         "total " + metric,
-        (metric === "customers"
-          ? "Counts different buyers with matching orders. "
-          : "") +
-          (all && !s.status ? "Includes all order statuses." : salesHint),
+        {
+          customers: "Counts different buyers with matching orders.",
+          orders: "Counts matching orders.",
+          units: "Adds up the quantity on every matching line.",
+          revenue: "Adds up the price paid on every matching line.",
+        }[metric],
       );
     }
   }
@@ -731,13 +732,6 @@ function validateLegacy(q, p, parsed) {
   )
     need();
   if (
-    /\b(?:regardless of status|every status|all statuses|any status)\b/.test(
-      q,
-    ) &&
-    /status\s*=\s*'/.test(sql)
-  )
-    need();
-  if (
     /\b(?:registered|directory|on file)\b/.test(q) &&
     /\borders\b/.test(sql) &&
     !q.includes("year on file")
@@ -857,7 +851,7 @@ function validateLegacy(q, p, parsed) {
 
 // A superlative needs a unit of comparison. Offer multiple fully scoped
 // queries instead of letting the nearest template silently choose a total.
-function retailSalesRanking(q, parsed, datePattern) {
+function retailSalesRanking(q, parsed, datePattern, every) {
   if (!/\b(?:most|highest|biggest|largest|top|maximum|max|best)\b/.test(q))
     return;
   let core = q
@@ -869,7 +863,8 @@ function retailSalesRanking(q, parsed, datePattern) {
     );
   const date = core.match(datePattern);
   if (date) core = core.replace(date[0], "");
-  const tail = date ? " in " + date[1] : "";
+  const tail =
+    (date ? " in " + date[1] : "") + (every ? " regardless of status" : "");
   const isOrder =
     /^(?:which|what) (?:order|transaction) (?:(?:was|is) (?:the )?(?:largest|biggest|most expensive)|(?:had|has|generated) (?:the )?(?:highest|largest|biggest|most) (?:order value|total|sales?|revenue))$/.test(
       core,
@@ -917,7 +912,7 @@ function retailSalesRanking(q, parsed, datePattern) {
       labels: options.map(([label]) => label),
       detail:
         (date ? date[1].replace(/^\w/, (ch) => ch.toUpperCase()) + " · " : "") +
-        "Completed orders only",
+        (every ? "Every order status" : "Completed orders only"),
     };
     throw err;
   }
@@ -932,11 +927,11 @@ function retailSalesRanking(q, parsed, datePattern) {
           ? "SUM(i.quantity) AS units"
           : "SUM(i.quantity * i.unit_price_cents) / 100.0 AS revenue_usd") +
         retailLines +
-        saleFilters(s) +
+        saleFilters(s, orderStatus(s, every)) +
         " GROUP BY p.product_id, p.name ORDER BY 2 DESC, p.name LIMIT 1;"
-      : compile({ group, metric, sort: "high", limit: 1 }, s);
+      : compile({ group, metric, sort: "high", limit: 1, paid: !every }, s);
   const details =
-    (group === "order"
+    group === "order"
       ? "Sum the line items in each order, then show the highest " +
         (metric === "units" ? "quantity" : "order total") +
         ". Ties use the lowest order ID."
@@ -944,8 +939,7 @@ function retailSalesRanking(q, parsed, datePattern) {
         key +
         " by total " +
         (metric === "units" ? "units sold" : "sales revenue") +
-        " and show the highest. Ties use the first group in ascending order.") +
-    " Includes completed orders only.";
+        " and show the highest. Ties use the first group in ascending order.";
   return {
     ...parsed,
     sql,
@@ -961,7 +955,7 @@ export function createRetail(spec, composer) {
   );
   const legacy = createEngine(spec, composer),
     parse = loadGuided(spec).parse;
-  return (question) => {
+  const answer = (question, every) => {
     const q = question
       .toLowerCase()
       .replaceAll("’", "'")
@@ -1046,11 +1040,7 @@ export function createRetail(spec, composer) {
       !q.includes("or not")
     )
       need();
-    if (
-      /\b(?:including all statuses|regardless of status)\b/.test(q) &&
-      parsed.slots.status
-    )
-      need();
+    if (every && parsed.slots.status) need();
     if (
       /\b(?:year|month|day|city|state|product|category) and (?:year|month|day|city|state|product|category)\b/.test(
         q,
@@ -1087,9 +1077,9 @@ export function createRetail(spec, composer) {
       !(parsed.slots.state === "IN" && /\bIN[?.!]*$/.test(question.trim()))
     )
       need();
-    const ranking = retailSalesRanking(q, parsed, datePattern);
+    const ranking = retailSalesRanking(q, parsed, datePattern, every);
     if (ranking) return ranking;
-    const extra = additions(q, parsed);
+    const extra = additions(q, parsed, every);
     if (extra) return extra;
     if (
       /\b(?:sells|selling|daily average|by week|per week|per customer per|per category per|whose|exactly one of|items per|single day|per visit)\b/.test(
@@ -1106,6 +1096,16 @@ export function createRetail(spec, composer) {
       /\b(?:buyers|customers|shoppers|people)\b/.test(q)
     )
       need();
-    return validateLegacy(q, legacy.predict(normalized), parsed);
+    const planned = legacy.predict(normalized);
+    return validateLegacy(
+      q,
+      applyScope(planned, parsed.slots, every, q),
+      parsed,
+    );
+  };
+  return (question) => {
+    const { every, rest } = splitScope(question);
+    const out = answer(rest, every);
+    return { ...out, scope: scopeNote(out.sql) };
   };
 }

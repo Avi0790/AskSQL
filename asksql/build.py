@@ -33,6 +33,7 @@ def build() -> str:
         "grounding",
         "compiler",
         "planner",
+        "scope",
         "retail",
         "files",
         "table",

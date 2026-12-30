@@ -349,6 +349,34 @@ export function columnKey(x) {
     .toLowerCase()
     .replace(/[\s_]+/g, " ");
 }
+// Find two spellings that differ only in the case of A to Z. SQLite's NOCASE
+// treats exactly those as equal, and so does a filter on this column.
+function mixedCase(xs) {
+  const seen = new Map();
+  for (const x of xs) {
+    const key = x.replace(/[A-Z]+/g, (s) => s.toLowerCase());
+    const first = seen.get(key);
+    if (first === undefined) seen.set(key, x);
+    else if (first !== x) return [first, x];
+  }
+  return null;
+}
+// SQL that groups a column, and the name to show for each group.
+export function groupColumn(c) {
+  const name = quoteColumn(c.name);
+  return c.mixed
+    ? { shown: "MIN(" + name + ")", by: name + " COLLATE NOCASE" }
+    : { shown: name, by: "1" };
+}
+export function mixedNote(c) {
+  return c?.mixed
+    ? " " +
+        c.name +
+        " values that differ only in capital letters count as one, such as “" +
+        c.mixed.join("” and “") +
+        "”."
+    : "";
+}
 export function describeTable(grid) {
   fileCheck(
     grid.length > 1,
@@ -398,12 +426,14 @@ export function describeTable(grid) {
       );
     const values = new Set(xs.slice(0, 50000)); // only a hint for short, explicit filters
     const examples = Array.from(values).slice(0, 3);
+    const text = !numeric && !date;
     return {
       name,
       i,
       kind: numeric ? "number" : date ? "date" : "text",
       blank: rows.length - xs.length,
       examples,
+      mixed: text ? mixedCase(xs) : null,
       values:
         !numeric && values.size <= 500 && xs.length <= 50000
           ? Array.from(values)

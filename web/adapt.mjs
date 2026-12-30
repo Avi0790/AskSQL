@@ -1,6 +1,6 @@
 // V5.1 file vocabulary and filters. Keep the v5 classifier, compiler and controls
 // intact. Every rewrite still has to parse as one complete, typed file question.
-import { columnKey, quoteColumn } from "./files.mjs";
+import { columnKey, mixedNote, quoteColumn } from "./files.mjs";
 import { filePlan } from "./table.mjs";
 
 const sheetAliases = [
@@ -416,7 +416,8 @@ function entityRequest(core, columns, filters, dict, record, period) {
             " " +
             money +
             "."
-          : "Average those totals per ID."),
+          : "Average those totals per ID.") +
+        mixedNote(id),
     };
   }
   const winner = core.match(
